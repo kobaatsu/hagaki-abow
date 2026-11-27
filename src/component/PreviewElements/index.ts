@@ -1,0 +1,6 @@
+export { default as Address } from './Address.vue'
+export { default as Names } from './Names.vue'
+export { default as Qrcode } from './qrcode.vue'
+export { default as RecipientZip } from './RecipientZip.vue'
+export { default as SenderZip } from './SenderZip.vue'
+export { default as Stamp } from './Stamp.vue'

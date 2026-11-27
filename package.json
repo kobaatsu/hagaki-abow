@@ -12,38 +12,43 @@
     "type-check": "vue-tsc --build",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "vp lint . --fix",
-    "lint:eslint": "vp lint . --fix",
     "format": "vp fmt src/",
     "prepare": "vp config"
   },
   "dependencies": {
-    "vue": "^3.5.42"
+    "@mdi/font": "^7.4.47",
+    "jaconv": "^1.1.2",
+    "qrcode.vue": "^3.11.1",
+    "vue": "^3.5.47",
+    "vuetify": "^4.3.6"
   },
   "devDependencies": {
-    "@tsconfig/node24": "^24.0.5",
+    "@mdi/js": "^7.4.47",
+    "@tsconfig/node24": "^24.0.6",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^24.13.4",
-    "@vitejs/plugin-vue": "^6.0.8",
-    "@vue/test-utils": "^2.5.0",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "jiti": "^2.7.0",
-    "jsdom": "^30.0.1",
-    "npm-run-all2": "^9.0.3",
-    "typescript": "~6.0.0",
+    "js-yaml": "^5.5.1",
+    "jsdom": "^31.0.1",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "6",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vite-plus": "catalog:",
-    "vue-eslint-parser": "^10.4.1",
-    "vue-tsc": "^3.3.11"
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "3.4.1"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.28.0",
       "onFail": "download"
     }
   },
   "engines": {
-    "node": "^22.18.0 || >=24.12.0"
+    "node": "26"
   }
 }

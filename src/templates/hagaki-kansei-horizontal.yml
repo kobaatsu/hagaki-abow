@@ -1,0 +1,34 @@
+name: 官製はがきの横書き
+format: hagaki
+elements:
+  recipientAddress:
+    direction: horizontal
+    font:
+      size: 11
+    frame:
+      height: 7.8
+      width: 65
+      left: 28
+      top: 37.5
+  recipientName:
+    direction: horizontal
+    frame:
+      height: 10.7
+      width: 65
+      left: 30
+      top: 58.7
+  senderAddress:
+    direction: horizontal
+    frame:
+      height: 15
+      width: 75
+      left: 20
+      top: 105
+  senderName:
+    align: center
+    direction: horizontal
+    frame:
+      height: 10
+      width: 75
+      left: 20
+      top: 120
