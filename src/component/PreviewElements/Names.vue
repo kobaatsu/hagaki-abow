@@ -19,7 +19,7 @@ const baseStyle = computed(() => (element?.font ? fontToStyle(element.font) : {}
 const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
-    if (!isRecipient && showQr) {
+    if (!isRecipient && showQr && element.direction !== 'horizontal') {
       base.height = mm(element.frame.height - 20)
     }
     return base
@@ -27,7 +27,7 @@ const positionStyle = computed(() => {
   return {}
 })
 const lineAlign = computed(() => {
-  if (!isRecipient) return 'end'
+  if (!isRecipient) return element?.align ?? 'end'
   return element?.align ? element.align : 'left'
 })
 
