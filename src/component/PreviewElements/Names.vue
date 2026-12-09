@@ -27,7 +27,7 @@ const positionStyle = computed(() => {
   return {}
 })
 const lineAlign = computed(() => {
-  if (!isRecipient) return 'end'
+  if (!isRecipient) return element?.align ?? 'end'
   return element?.align ? element.align : 'left'
 })
 
