@@ -19,7 +19,7 @@ const baseStyle = computed(() => (element?.font ? fontToStyle(element.font) : {}
 const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
-    if (!isRecipient && showQr) {
+    if (!isRecipient && showQr && element.direction !== 'horizontal') {
       base.height = mm(element.frame.height - 20)
     }
     return base
