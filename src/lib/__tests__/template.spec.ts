@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 
 import hagaki from '@/formats/hagaki.yml'
-import kamome from '@/templates/hagaki-kamome.yml'
 import kanseiHorizontal from '@/templates/hagaki-kansei-horizontal.yml'
 import kansei from '@/templates/hagaki-kansei.yml'
 import nenga from '@/templates/hagaki-nenga.yml'
@@ -95,7 +94,6 @@ describe('isTemplate', () => {
     expect(isTemplate(kansei)).toBe(true)
     expect(isTemplate(kanseiHorizontal)).toBe(true)
     expect(isTemplate(nenga)).toBe(true)
-    expect(isTemplate(kamome)).toBe(true)
   })
 
   it('未知の用紙を指定していれば拒否する', () => {
@@ -121,13 +119,13 @@ describe('resolveTemplate', () => {
   })
 
   it('frame の一部だけを上書きし、残りは共通定義を引き継ぐ', () => {
-    const { elements } = resolveTemplate(formats, toTemplate(kamome))
-    expect(elements.senderAddress.frame).toEqual({ left: 24.8, top: 57, width: 5.9, height: 62 })
+    const { elements } = resolveTemplate(formats, toTemplate(nenga))
+    expect(elements.senderAddress.frame).toEqual({ left: 28, top: 60, width: 5.9, height: 58 })
     expect(elements.senderAddress.font).toEqual(format.elements.senderAddress.font)
   })
 
   it('郵便番号枠は桁ごとに一部だけ上書きできる', () => {
-    const { layout } = resolveTemplate(formats, toTemplate(kamome))
+    const { layout } = resolveTemplate(formats, toTemplate(nenga))
     expect(layout.senderZip).toEqual({
       digit0_2: { ...format.layout.senderZip.digit0_2, top: 123 },
       digit3_6: { ...format.layout.senderZip.digit3_6, top: 123 },
@@ -144,14 +142,14 @@ describe('resolveTemplate', () => {
 
   it('共通定義で null の footer を画像要素で置き換えられる', () => {
     expect(resolveTemplate(formats, toTemplate(kansei)).layout.footer).toBeNull()
-    expect(resolveTemplate(formats, toTemplate(kamome)).layout.footer).toEqual({
+    expect(resolveTemplate(formats, toTemplate(nenga)).layout.footer).toEqual({
       frame: { left: 5.3, top: 130, width: 89, height: 13 },
-      imageSrc: 'kamome-kuji',
+      imageSrc: 'nenga-otoshidama',
     })
   })
 
   it('結果は元の用紙定義・テンプレートと参照を共有しない', () => {
-    const template = toTemplate(kamome)
+    const template = toTemplate(nenga)
     const originalLayout = structuredClone(format.layout)
     const resolved = resolveTemplate(formats, template)
     resolved.layout.stamp.frame.top = 999
@@ -162,9 +160,9 @@ describe('resolveTemplate', () => {
   })
 
   it('差分に未知の項目や型違いがあれば例外を投げる', () => {
-    const withTypo = toTemplate(cloneWith(kamome, ['elements', 'sendertAddress'], {}))
+    const withTypo = toTemplate(cloneWith(nenga, ['elements', 'sendertAddress'], {}))
     expect(() => resolveTemplate(formats, withTypo)).toThrow('hagaki')
-    const withWrongType = toTemplate(cloneWith(kamome, ['layout', 'senderZip', 'digit0_2'], 1))
+    const withWrongType = toTemplate(cloneWith(nenga, ['layout', 'senderZip', 'digit0_2'], 1))
     expect(() => resolveTemplate(formats, withWrongType)).toThrow('hagaki')
   })
 
