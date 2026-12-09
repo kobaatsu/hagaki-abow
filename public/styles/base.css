@@ -1,0 +1,32 @@
+:root {
+  --bg-preview: #f4f2ee;
+  --panel: #ffffff;
+  --text: #222222;
+  --muted: #6b6b6b;
+  --accent: #b5402a;
+  --border: #d8d4cc;
+  --guide: #9a9a9a;
+  --guide-element: rgb(255, 77, 0);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* 共通class */
+.guide {
+  position: absolute;
+  border: 0.2mm dashed var(--guide);
+}
+
+.is-vertical {
+  writing-mode: vertical-rl;
+}
