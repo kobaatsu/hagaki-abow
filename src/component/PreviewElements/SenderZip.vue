@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { toZipDigits } from '@/lib/address'
 import { fontToStyle, frameToStyle } from '@/lib/style'
 
 import type { Font, SenderZipFrames } from '@/types/Templates'
 
-const { font, frames } = defineProps<{ font?: Font; frames?: SenderZipFrames }>()
+const { font, frames, zip, printSender } = defineProps<{
+  font?: Font
+  frames?: SenderZipFrames
+  printSender?: boolean
+  zip?: string
+}>()
 
 /** 枠(3桁/4桁)のスタイル */
 const digitStyles = computed(() =>
@@ -15,17 +21,17 @@ const digitStyles = computed(() =>
 // ベースのスタイル
 const baseStyle = computed(() => (font ? fontToStyle(font) : {}))
 
-// 仮郵便番号(実際はpropsで受け取る)
-const zip = '246-0789'
+/** 枠に入れる 7 桁。差出人を印刷しないときは空の枠だけ表示する */
+const digits = computed(() => toZipDigits(printSender && zip ? zip : ''))
 </script>
 
 <template>
   <div id="senderZip" class="sender-zip" :style="baseStyle">
     <div class="digit digit-0_2" :style="digitStyles[0]">
-      <span v-for="d in zip.split('-')[0]" :key="d">{{ d }}</span>
+      <span v-for="(d, i) in digits.slice(0, 3)" :key="i">{{ d }}</span>
     </div>
     <div class="digit digit-3_6" :style="digitStyles[1]">
-      <span v-for="d in zip.split('-')[1]" :key="d">{{ d }}</span>
+      <span v-for="(d, i) in digits.slice(3)" :key="i">{{ d }}</span>
     </div>
   </div>
 </template>
