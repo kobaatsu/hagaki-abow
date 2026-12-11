@@ -1,26 +1,41 @@
 import type { Contact } from '@/types/Contact'
+import type { PersonName } from '@/types/Name'
 
-export interface SenderNames {
-  familyName: string
-  names: string[]
+/**
+ * 連名の名前を姓と名に分ける。主となる人と同じ姓なら姓を空にする。
+ * - 「斉藤 さくら」「斉藤さくら」(本人が斉藤) → 姓なし・名「さくら」
+ * - 「山田 花子」(本人が斉藤) → 姓「山田」・名「花子」
+ * - 空白で区切られておらず本人の姓で始まらない「山田花子」は、姓と名の境目が分からないため名として扱う
+ * - 取り除くと何も残らない「斉藤」は名として扱う
+ */
+export const splitRelatedName = (value: string, familyName: string): PersonName => {
+  const trimmed = value.trim()
+  const parts = trimmed.split(/\s+/)
+  if (parts.length >= 2) {
+    const [family = '', ...given] = parts
+    return { familyName: family === familyName ? '' : family, givenName: given.join('') }
+  }
+  const rest = trimmed.slice(familyName.length)
+  if (familyName !== '' && trimmed.startsWith(familyName) && rest !== '') {
+    return { familyName: '', givenName: rest }
+  }
+  return { familyName: '', givenName: trimmed }
 }
 
 /**
- * 送り主の名前を組み立てる
+ * 差出人の名前を行ごとに組み立てる。
+ * 先頭は本人、以降は選択した連名 (vCard 上の並び順)。
  */
-
 export const generateSenderName = (
   person: Contact | null,
-  senderRelatedIndexes?: number[],
-): SenderNames => {
-  const familyName = person?.familyName || ''
-  const _names = [person?.givenName ?? []]
-  if (senderRelatedIndexes?.length && person?.relatedNames?.length) {
-    senderRelatedIndexes.forEach((i) => _names.push(person?.relatedNames[i]?.value ?? []))
-  }
-  const names = _names.flatMap((n) => n)
-  return {
-    familyName,
-    names,
-  }
+  relatedIndexes: number[] = [],
+): PersonName[] => {
+  if (person === null) return []
+  const related = [...new Set(relatedIndexes)]
+    .sort((a, b) => a - b)
+    .map((i) => person.relatedNames[i]?.value ?? '')
+    .filter((value) => value.trim() !== '')
+    .map((value) => splitRelatedName(value, person.familyName))
+  // 名が空でも姓を表示するため、本人の行は必ず残す
+  return [{ familyName: person.familyName, givenName: person.givenName }, ...related]
 }

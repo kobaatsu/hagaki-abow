@@ -4,14 +4,21 @@ import { computed } from 'vue'
 
 import { fontToStyle, frameToStyle, mm } from '@/lib/style'
 
+import type { PersonName } from '@/types/Name'
 import type { TextElement } from '@/types/Templates'
 
-const { element, familyName, names, honorific, isRecipient, showQr } = defineProps<{
+const {
+  element,
+  names = [],
+  honorific,
+  isRecipient,
+  showQr,
+} = defineProps<{
   element?: TextElement
-  familyName?: string
   honorific?: string
   isRecipient?: boolean
-  names?: string[]
+  /** 1 要素が 1 行。姓が空の行は姓の欄を空けて名を揃える */
+  names?: PersonName[]
   showQr?: boolean
 }>()
 
@@ -31,8 +38,14 @@ const lineAlign = computed(() => {
   return element?.align ? element.align : 'left'
 })
 
-const familyNameLength = computed(() => familyName && familyName.length + 'em')
-const nameLength = computed(() => names?.length && Math.max(...names?.map((n) => n.length)) + 'em')
+/** 各行の中で最も長い文字数を欄の幅にする (0 なら欄を出さない) */
+const maxLength = (values: string[]): number => Math.max(0, ...values.map((v) => v.length))
+
+const familyNameMax = computed(() => maxLength(names.map((n) => n.familyName)))
+const givenNameMax = computed(() => maxLength(names.map((n) => n.givenName)))
+
+const familyNameLength = computed(() => `${familyNameMax.value}em`)
+const nameLength = computed(() => `${givenNameMax.value}em`)
 const honorificLength = computed(() => honorific && honorific.length + 'em')
 </script>
 
@@ -43,10 +56,10 @@ const honorificLength = computed(() => honorific && honorific.length + 'em')
     :style="[baseStyle, positionStyle]"
   >
     <div v-for="(name, i) in names" :key="i" class="name-line">
-      <span v-if="familyName" class="name-slot family-name"
-        ><template v-if="i === 0">{{ jaconv.toZen(familyName) }}</template></span
-      >
-      <span v-if="name" class="name-slot name">{{ jaconv.toZen(name) }}</span>
+      <span v-if="familyNameMax > 0" class="name-slot family-name">{{
+        jaconv.toZen(name.familyName)
+      }}</span>
+      <span v-if="name.givenName" class="name-slot name">{{ jaconv.toZen(name.givenName) }}</span>
       <span v-if="honorific" class="name-slot honorific">{{ jaconv.toZen(honorific) }}</span>
     </div>
   </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { toZipDigits } from '@/lib/address'
 import { fontToStyle, frameToStyle } from '@/lib/style'
 
 import type { Font, SenderZipFrames } from '@/types/Templates'
@@ -20,12 +21,8 @@ const digitStyles = computed(() =>
 // ベースのスタイル
 const baseStyle = computed(() => (font ? fontToStyle(font) : {}))
 
-const digits = computed(() => {
-  if (printSender && zip) {
-    return zip.replace('-', '').split('')
-  }
-  return Array.from({ length: 7 }, () => '')
-})
+/** 枠に入れる 7 桁。差出人を印刷しないときは空の枠だけ表示する */
+const digits = computed(() => toZipDigits(printSender && zip ? zip : ''))
 </script>
 
 <template>

@@ -11,14 +11,14 @@ import {
   Stamp as PreviewElementStamp,
 } from './PreviewElements'
 
-import type { SenderNames } from '@/lib/name'
 import type { TemplateEntry } from '@/templates'
+import type { PersonName } from '@/types/Name'
 
 const { template, printSender } = defineProps<{
   printSender?: boolean
   senderAddress?: string[]
   senderEmail?: string
-  senderNames?: SenderNames
+  senderNames?: PersonName[]
   senderZip?: string
   showQr?: boolean
   template?: TemplateEntry
@@ -27,11 +27,12 @@ const { template, printSender } = defineProps<{
 // 仮
 const mode = 'mode-preview'
 const recipientAddress = ['東京都千代田区千代田1-2-3', 'あおぞらマンション301']
-const recipientNames = {
-  familyName: '佐藤',
-  names: ['太郎', '花子', '一太郎'],
-  honorific: '様',
-}
+const recipientNames: PersonName[] = [
+  { familyName: '佐藤', givenName: '太郎' },
+  { familyName: '', givenName: '花子' },
+  { familyName: '', givenName: '一太郎' },
+]
+const recipientHonorific = '様'
 
 const sheetStyles = computed(() => {
   // 仮ズーム
@@ -65,7 +66,8 @@ const sheetStyles = computed(() => {
         :element="template.elements.recipientAddress"
       />
       <preview-element-names
-        v-bind="recipientNames"
+        :honorific="recipientHonorific"
+        :names="recipientNames"
         :element="template.elements.recipientName"
         :is-recipient="true"
       />
@@ -75,7 +77,7 @@ const sheetStyles = computed(() => {
           :element="template.elements.senderAddress"
         />
         <preview-element-names
-          v-bind="senderNames"
+          :names="senderNames"
           :element="template.elements.senderName"
           :is-recipient="false"
           :show-qr="showQr"
