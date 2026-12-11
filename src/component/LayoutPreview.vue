@@ -11,24 +11,27 @@ import {
   Stamp as PreviewElementStamp,
 } from './PreviewElements'
 
+import type { SenderNames } from '@/lib/name'
 import type { TemplateEntry } from '@/templates'
 
-const { template } = defineProps<{ showQr?: boolean; template?: TemplateEntry }>()
+const { template, printSender } = defineProps<{
+  printSender?: boolean
+  senderAddress?: string[]
+  senderEmail?: string
+  senderNames?: SenderNames
+  senderZip?: string
+  showQr?: boolean
+  template?: TemplateEntry
+}>()
 
 // 仮
 const mode = 'mode-preview'
 const recipientAddress = ['東京都千代田区千代田1-2-3', 'あおぞらマンション301']
-const senderAddress = ['福島県郡山市清水町1-2-3', 'コーポ サー・伊藤411']
 const recipientNames = {
   familyName: '佐藤',
   names: ['太郎', '花子', '一太郎'],
   honorific: '様',
 }
-const senderNames = {
-  familyName: '斉藤',
-  names: ['一郎', 'さくら'],
-}
-const senderMailAddress = 'test@example.com'
 
 const sheetStyles = computed(() => {
   // 仮ズーム
@@ -57,10 +60,6 @@ const sheetStyles = computed(() => {
         :font="template.elements.recipientZip.font"
         :frames="template.layout.recipientZip"
       />
-      <preview-element-sender-zip
-        :font="template.elements.senderZip.font"
-        :frames="template.layout.senderZip"
-      />
       <preview-element-address
         :address="recipientAddress"
         :element="template.elements.recipientAddress"
@@ -70,20 +69,28 @@ const sheetStyles = computed(() => {
         :element="template.elements.recipientName"
         :is-recipient="true"
       />
-      <preview-element-address
-        :address="senderAddress"
-        :element="template.elements.senderAddress"
-      />
-      <preview-element-names
-        v-bind="senderNames"
-        :element="template.elements.senderName"
-        :is-recipient="false"
-        :show-qr="showQr"
-      />
-      <preview-element-qrcode
-        v-if="showQr"
-        :element="template.elements.senderMailAddress"
-        :mail="senderMailAddress"
+      <template v-if="printSender">
+        <preview-element-address
+          :address="senderAddress"
+          :element="template.elements.senderAddress"
+        />
+        <preview-element-names
+          v-bind="senderNames"
+          :element="template.elements.senderName"
+          :is-recipient="false"
+          :show-qr="showQr"
+        />
+        <preview-element-qrcode
+          v-if="showQr"
+          :element="template.elements.senderMailAddress"
+          :mail="senderEmail"
+        />
+      </template>
+      <preview-element-sender-zip
+        :font="template.elements.senderZip.font"
+        :frames="template.layout.senderZip"
+        :print-sender="printSender"
+        :zip="senderZip"
       />
       <div id="footer" />
     </div>

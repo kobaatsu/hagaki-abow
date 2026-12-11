@@ -5,13 +5,13 @@ import { computed } from 'vue'
 import { frameToStyle } from '@/lib/style'
 import type { QrcodeElement } from '@/types/Templates'
 
-const { element, mail } = defineProps<{ element?: QrcodeElement; mail: string }>()
+const { element, mail } = defineProps<{ element?: QrcodeElement; mail?: string }>()
 
 const frameStyle = computed(() => (element?.frame ? frameToStyle(element.frame) : {}))
 </script>
 
 <template>
-  <div class="mail-qr-code" :style="frameStyle">
+  <div v-if="mail" class="mail-qr-code" :style="frameStyle">
     <p><v-icon icon="mdi-email" size="10" /><span>MAIL</span></p>
     <qrcode-vue :value="mail" level="M" render-as="canvas" />
   </div>
