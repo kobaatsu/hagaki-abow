@@ -11,7 +11,11 @@ export interface PostalAddress {
   /** 番地以降。改行で建物名などが続く場合がある */
   street: string
   country: string
-  isPreferred: boolean
+  /**
+   * 優先度の順位。小さいほど優先する。
+   * vCard 4.0 の PREF=1〜100 をそのまま使い、3.0 以前の TYPE=pref は 1 とする。指定がなければ null
+   */
+  preference: number | null
 }
 
 export interface LabeledValue {

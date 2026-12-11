@@ -36,17 +36,20 @@ export const decodeVCardBytes = (bytes: Uint8Array): string => {
   }
 }
 
-/** 行の折り返しを解除する。QUOTED-PRINTABLE のソフト改行 (行末 =) も連結する */
+/**
+ * 行の折り返しを解除する。QUOTED-PRINTABLE のソフト改行 (行末 =) も連結する。
+ * ソフト改行を先に判定する。次の行が空白で始まっていても、その空白は値の一部として残す。
+ */
 const unfoldLines = (text: string): string[] => {
   const rawLines = text.split(/\r\n|\r|\n/)
   const lines: string[] = []
   for (const raw of rawLines) {
     const last = lines.length - 1
     const prev = lines[last]
-    if (prev !== undefined && /^[ \t]/.test(raw)) {
-      lines[last] = prev + raw.slice(1)
-    } else if (prev !== undefined && /QUOTED-PRINTABLE/i.test(prev) && prev.endsWith('=')) {
+    if (prev !== undefined && /QUOTED-PRINTABLE/i.test(prev) && prev.endsWith('=')) {
       lines[last] = prev.slice(0, -1) + raw
+    } else if (prev !== undefined && /^[ \t]/.test(raw)) {
+      lines[last] = prev + raw.slice(1)
     } else {
       lines.push(raw)
     }
@@ -178,8 +181,21 @@ const labelOf = (prop: VCardProperty, groupLabels: Map<string, string>): string 
   return first === undefined ? '' : normalizeLabel(first)
 }
 
-const isPreferred = (prop: VCardProperty): boolean =>
-  (prop.params.get('TYPE') ?? []).includes('pref') || prop.params.has('PREF')
+/** vCard 4.0 の PREF が取りうる範囲 */
+const PREF_MIN = 1
+const PREF_MAX = 100
+
+/**
+ * 優先度の順位を読む。小さいほど優先する。
+ * PREF=n (vCard 4.0) と TYPE=pref (3.0 以前、順位は 1 とみなす) の両方があれば小さい方を使う。
+ */
+const preferenceOf = (prop: VCardProperty): number | null => {
+  const ranks = (prop.params.get('PREF') ?? [])
+    .map((v) => Number(v))
+    .filter((n) => Number.isInteger(n) && n >= PREF_MIN && n <= PREF_MAX)
+  if ((prop.params.get('TYPE') ?? []).includes('pref')) ranks.push(PREF_MIN)
+  return ranks.length === 0 ? null : Math.min(...ranks)
+}
 
 const buildContact = (props: VCardProperty[]): Contact => {
   const groupLabels = new Map<string, string>()
@@ -240,7 +256,7 @@ const buildContact = (props: VCardProperty[]): Contact => {
           locality: locality.trim(),
           street: [street.trim(), extended.trim()].filter((s) => s !== '').join('\n'),
           country: country.trim(),
-          isPreferred: isPreferred(p),
+          preference: preferenceOf(p),
         }
         contact.addresses.push(address)
         break
@@ -285,12 +301,23 @@ export const parseVCards = (text: string): Contact[] => {
   return contacts
 }
 
-/** 印刷に使う住所を選ぶ。優先ラベル → pref → 先頭 の順 */
+/**
+ * 印刷に使う住所を選ぶ。優先ラベル → 優先度の順位が最も小さいもの → 先頭 の順。
+ * 順位が同じなら先に登録されている方を選ぶ。
+ */
 export const pickAddress = (
   contact: Contact,
   preferredLabel: string | null = null,
 ): PostalAddress | null => {
   const byLabel =
     preferredLabel === null ? undefined : contact.addresses.find((a) => a.label === preferredLabel)
-  return byLabel ?? contact.addresses.find((a) => a.isPreferred) ?? contact.addresses[0] ?? null
+  if (byLabel !== undefined) return byLabel
+  const rank = (a: PostalAddress): number => a.preference ?? Number.POSITIVE_INFINITY
+  const byPreference = contact.addresses
+    .filter((a) => a.preference !== null)
+    .reduce<PostalAddress | undefined>(
+      (best, a) => (best === undefined || rank(a) < rank(best) ? a : best),
+      undefined,
+    )
+  return byPreference ?? contact.addresses[0] ?? null
 }

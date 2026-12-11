@@ -32,7 +32,7 @@ export const formatAddressFlat = (person: Contact | null, index = 0): string =>
 export const pickZip = (person: Contact | null, index = 0): string =>
   person?.addresses[index]?.postalCode ?? ''
 
-/** 印刷に使う住所の初期値の位置。pref 指定 → 先頭 の順で選ぶ */
+/** 印刷に使う住所の初期値の位置。優先度の順位が最も小さいもの → 先頭 の順で選ぶ */
 export const preferredAddressIndex = (person: Contact | null): number => {
   if (person === null) return 0
   const address = pickAddress(person)

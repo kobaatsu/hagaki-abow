@@ -77,7 +77,7 @@ describe('parseVCards', () => {
         locality: '宛先の住所をここに表示します',
         street: '',
         country: '',
-        isPreferred: true,
+        preference: 1,
       },
     ])
   })
@@ -119,6 +119,48 @@ describe('parseVCards', () => {
     expect(contact?.givenName).toBe('太郎')
   })
 
+  it('QUOTED-PRINTABLE のソフト改行の次の行が空白で始まっても「=」を残さない', () => {
+    const text = [
+      'BEGIN:VCARD',
+      'VERSION:2.1',
+      'N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Yamada;=',
+      ' Taro;;;',
+      'END:VCARD',
+    ].join('\r\n')
+    const [contact] = parseVCards(text)
+    expect(contact?.familyName).toBe('Yamada')
+    expect(contact?.givenName).toBe('Taro')
+  })
+
+  it('QUOTED-PRINTABLE のソフト改行で分かれた文字コードをつなげて読む', () => {
+    const text = [
+      'BEGIN:VCARD',
+      'VERSION:2.1',
+      // 「山田」の UTF-8 を途中で折り返す
+      'N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:=E5=B1=B1=',
+      '=E7=94=B0;;;;',
+      'END:VCARD',
+    ].join('\r\n')
+    const [contact] = parseVCards(text)
+    expect(contact?.familyName).toBe('山田')
+  })
+
+  it('住所の優先度の順位を読む', () => {
+    const text = [
+      'BEGIN:VCARD',
+      'VERSION:4.0',
+      'N:a;b;;;',
+      'ADR;PREF=100:;;順位100;;;;',
+      'ADR;PREF=1:;;順位1;;;;',
+      'ADR;TYPE=home,pref:;;type指定;;;;',
+      'ADR:;;指定なし;;;;',
+      'ADR;PREF=abc:;;不正な値;;;;',
+      'END:VCARD',
+    ].join('\n')
+    const [contact] = parseVCards(text)
+    expect(contact?.addresses.map((a) => a.preference)).toEqual([100, 1, 1, null, null])
+  })
+
   it('N がなければ FN を使う', () => {
     const [contact] = parseVCards('BEGIN:VCARD\nVERSION:3.0\nFN:名無し\nEND:VCARD')
     expect(contact?.familyName).toBe('名無し')
@@ -141,5 +183,28 @@ describe('pickAddress', () => {
     expect(pickAddress(contact, '勤務先')?.street).toBe('勤務先')
     expect(pickAddress(contact)?.street).toBe('自宅')
     expect(pickAddress(contact, '存在しない')?.street).toBe('自宅')
+  })
+
+  const parseOne = (lines: string[]) => {
+    const [parsed] = parseVCards(
+      ['BEGIN:VCARD', 'VERSION:4.0', 'N:a;b;;;', ...lines, 'END:VCARD'].join('\n'),
+    )
+    if (parsed === undefined) throw new Error('parse failed')
+    return parsed
+  }
+
+  it('PREF の数値が最も小さい住所を選ぶ', () => {
+    const parsed = parseOne(['ADR;PREF=100:;;順位100;;;;', 'ADR;PREF=1:;;順位1;;;;'])
+    expect(pickAddress(parsed)?.street).toBe('順位1')
+  })
+
+  it('順位が同じなら先に登録されている住所を選ぶ', () => {
+    const parsed = parseOne(['ADR:;;指定なし;;;;', 'ADR;PREF=5:;;先;;;;', 'ADR;PREF=5:;;後;;;;'])
+    expect(pickAddress(parsed)?.street).toBe('先')
+  })
+
+  it('優先度の指定がなければ先頭、住所がなければ null', () => {
+    expect(pickAddress(parseOne(['ADR:;;先頭;;;;', 'ADR:;;二番目;;;;']))?.street).toBe('先頭')
+    expect(pickAddress(parseOne([]))).toBeNull()
   })
 })

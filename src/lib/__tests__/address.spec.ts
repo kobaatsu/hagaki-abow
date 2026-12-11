@@ -18,7 +18,7 @@ const address = (overrides: Partial<PostalAddress> = {}): PostalAddress => ({
   locality: '郡山市',
   street: '清水町1-2-3\nコーポ サー・伊藤411',
   country: '',
-  isPreferred: false,
+  preference: null,
   ...overrides,
 })
 
@@ -80,12 +80,12 @@ describe('pickZip', () => {
 })
 
 describe('preferredAddressIndex', () => {
-  it('pref 指定の住所の位置を返す', () => {
-    const person = contact([address(), address({ isPreferred: true })])
-    expect(preferredAddressIndex(person)).toBe(1)
+  it('優先度の順位が最も小さい住所の位置を返す', () => {
+    const person = contact([address({ preference: 100 }), address(), address({ preference: 1 })])
+    expect(preferredAddressIndex(person)).toBe(2)
   })
 
-  it('pref 指定がなければ先頭、連絡先や住所がなければ 0', () => {
+  it('優先度の指定がなければ先頭、連絡先や住所がなければ 0', () => {
     expect(preferredAddressIndex(contact([address(), address()]))).toBe(0)
     expect(preferredAddressIndex(contact([]))).toBe(0)
     expect(preferredAddressIndex(null)).toBe(0)

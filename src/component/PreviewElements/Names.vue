@@ -38,7 +38,7 @@ const lineAlign = computed(() => {
   return element?.align ? element.align : 'left'
 })
 
-/** 各行の中で最も長い文字数を欄の幅にする (0 なら欄を出さない) */
+/** 各行の中で最も長い文字数を欄の幅にする。0 なら欄を出さず、1 以上なら全行で欄を確保して揃える */
 const maxLength = (values: string[]): number => Math.max(0, ...values.map((v) => v.length))
 
 const familyNameMax = computed(() => maxLength(names.map((n) => n.familyName)))
@@ -59,7 +59,7 @@ const honorificLength = computed(() => honorific && honorific.length + 'em')
       <span v-if="familyNameMax > 0" class="name-slot family-name">{{
         jaconv.toZen(name.familyName)
       }}</span>
-      <span v-if="name.givenName" class="name-slot name">{{ jaconv.toZen(name.givenName) }}</span>
+      <span v-if="givenNameMax > 0" class="name-slot name">{{ jaconv.toZen(name.givenName) }}</span>
       <span v-if="honorific" class="name-slot honorific">{{ jaconv.toZen(honorific) }}</span>
     </div>
   </div>
