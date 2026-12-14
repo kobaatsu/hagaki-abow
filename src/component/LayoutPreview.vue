@@ -20,7 +20,7 @@ const { template, printSender } = defineProps<{
   senderEmail?: string
   senderNames?: PersonName[]
   senderZip?: string
-  showQr?: boolean
+  printQr?: boolean
   template?: TemplateEntry
 }>()
 
@@ -80,10 +80,10 @@ const sheetStyles = computed(() => {
           :names="senderNames"
           :element="template.elements.senderName"
           :is-recipient="false"
-          :show-qr="showQr"
+          :print-qr="printQr"
         />
         <preview-element-qrcode
-          v-if="showQr"
+          v-if="printQr"
           :element="template.elements.senderMailAddress"
           :mail="senderEmail"
         />

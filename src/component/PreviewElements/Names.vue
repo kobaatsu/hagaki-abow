@@ -12,21 +12,21 @@ const {
   names = [],
   honorific,
   isRecipient,
-  showQr,
+  printQr,
 } = defineProps<{
   element?: TextElement
   honorific?: string
   isRecipient?: boolean
   /** 1 要素が 1 行。姓が空の行は姓の欄を空けて名を揃える */
   names?: PersonName[]
-  showQr?: boolean
+  printQr?: boolean
 }>()
 
 const baseStyle = computed(() => (element?.font ? fontToStyle(element.font) : {}))
 const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
-    if (!isRecipient && showQr && element.direction !== 'horizontal') {
+    if (!isRecipient && printQr && element.direction !== 'horizontal') {
       base.height = mm(element.frame.height - 20)
     }
     return base

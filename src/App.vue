@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStorage } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import LayoutPreview from '@/component/LayoutPreview.vue'
@@ -24,7 +25,7 @@ const defaultTemplate = templates[0]
 const selectedTemplate = ref<TemplateEntry | undefined>(defaultTemplate)
 
 const printSender = ref(false)
-const sender = ref<Contact | null>(null)
+const sender = useStorage<Contact | null>('sender', null, localStorage, { mergeDefaults: true })
 const senderAddressIndex = ref<number>(0)
 const senderEmailIndex = ref<number>(0)
 const senderRelatedIndexes = ref<number[]>([])
@@ -75,7 +76,7 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
               :sender-email="senderEmail"
               :sender-names="senderNames"
               :sender-zip="senderZip"
-              :show-qr="printQr"
+              :print-qr="printQr"
               :template="selectedTemplate"
             />
           </div>
