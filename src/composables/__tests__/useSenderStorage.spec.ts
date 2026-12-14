@@ -97,6 +97,41 @@ describe('useSenderStorage', () => {
     expect(sender.value).toBeNull()
   })
 
+  it('remove() は localStorage から削除し、成功したら true を返す', async () => {
+    localStorage.setItem(STORAGE_KEY_SENDER_VCARD, VCARD)
+    const { senderVCard, sender, remove } = setup()
+    expect(remove()).toBe(true)
+    await nextTick()
+    expect(localStorage.getItem(STORAGE_KEY_SENDER_VCARD)).toBeNull()
+    expect(senderVCard.value).toBeNull()
+    expect(sender.value).toBeNull()
+  })
+
+  it('remove() は vCard として読めない保存値も削除する', () => {
+    localStorage.setItem(STORAGE_KEY_SENDER_VCARD, '[object Object]')
+    const { senderVCard, remove } = setup()
+    expect(remove()).toBe(true)
+    expect(senderVCard.value).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEY_SENDER_VCARD)).toBeNull()
+  })
+
+  it('remove() が失敗したら false を返し、画面の状態も残す', async () => {
+    localStorage.setItem(STORAGE_KEY_SENDER_VCARD, VCARD)
+    const { senderVCard, sender, remove } = setup()
+    const spy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    try {
+      expect(remove()).toBe(false)
+      await nextTick()
+    } finally {
+      spy.mockRestore()
+    }
+    expect(localStorage.getItem(STORAGE_KEY_SENDER_VCARD)).toBe(VCARD)
+    expect(senderVCard.value).toBe(VCARD)
+    expect(sender.value?.familyName).toBe('佐藤')
+  })
+
   it('保存に失敗したら onError を呼ぶ', async () => {
     const onError = vi.fn<(error: unknown) => void>()
     const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

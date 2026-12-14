@@ -57,9 +57,12 @@ const loadSenderFile = async (file: File | null): Promise<void> => {
   }
 }
 
+const emit = defineEmits<{ removeSender: [] }>()
+
+/** 削除前に始まった読み込みが、削除のあとで差出人を保存し直さないよう、ファイル選択も空にする */
 const deleteSender = (): void => {
-  senderVCard.value = null
-  pushMessage({ type: 'success', text: '保存した差出人を削除しました' })
+  senderFile.value = null
+  emit('removeSender')
 }
 
 watch(senderFile, (value) => {
@@ -80,8 +83,11 @@ watch(senderFile, (value) => {
           prepend-icon="mdi-card-account-details-outline"
           :disabled="!printSender"
         />
-        <!-- 共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする -->
-        <div v-if="sender" class="mb-4 text-end">
+        <!--
+          共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする。
+          保存値が vCard として読めない (sender が null) 場合も消せるよう、保存テキストの有無で表示する
+        -->
+        <div v-if="senderVCard !== null" class="mb-4 text-end">
           <v-btn
             color="error"
             prepend-icon="mdi-delete-outline"

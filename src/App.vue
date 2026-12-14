@@ -26,9 +26,23 @@ const defaultTemplate = templates[0]
 const selectedTemplate = ref<TemplateEntry | undefined>(defaultTemplate)
 
 const printSender = ref(false)
-const { senderVCard, sender } = useSenderStorage(() => {
+const {
+  senderVCard,
+  sender,
+  remove: removeSenderStorage,
+} = useSenderStorage(() => {
   pushMessage({ type: 'warning', text: '差出人をこのブラウザに保存できませんでした' })
 })
+const removeSender = (): void => {
+  if (removeSenderStorage()) {
+    pushMessage({ type: 'success', text: '保存した差出人を削除しました' })
+  } else {
+    pushMessage({
+      type: 'error',
+      text: '保存した差出人を削除できませんでした。もう一度「保存した差出人を削除」を押してください',
+    })
+  }
+}
 const senderAddressIndex = ref<number>(0)
 const senderEmailIndex = ref<number>(0)
 const senderRelatedIndexes = ref<number[]>([])
@@ -99,6 +113,7 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
             v-model:printSender="printSender"
             v-model:senderVCard="senderVCard"
             :sender="sender"
+            @remove-sender="removeSender"
             v-model:senderAddressIndex="senderAddressIndex"
             v-model:senderEmailIndex="senderEmailIndex"
             v-model:senderRelatedIndexes="senderRelatedIndexes"
