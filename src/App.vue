@@ -109,15 +109,15 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
         <aside class="d-flex flex-column ga-4">
           <print-out />
           <sender-info
+            :sender="sender"
             v-model:messages="messages"
             v-model:printSender="printSender"
-            v-model:senderVCard="senderVCard"
-            :sender="sender"
-            @remove-sender="removeSender"
             v-model:senderAddressIndex="senderAddressIndex"
             v-model:senderEmailIndex="senderEmailIndex"
             v-model:senderRelatedIndexes="senderRelatedIndexes"
+            v-model:senderVCard="senderVCard"
             v-model:showQr="showQr"
+            @remove-sender="removeSender"
           />
           <recipient-select />
         </aside>
