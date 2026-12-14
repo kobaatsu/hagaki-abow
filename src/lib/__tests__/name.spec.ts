@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 
-import { generateSenderName, splitRelatedName } from '../name'
+import { displayName, generateSenderName, splitRelatedName } from '../name'
 
 import type { Contact } from '@/types/Contact'
 
@@ -90,5 +90,23 @@ describe('generateSenderName', () => {
 
   it('連絡先がなければ空', () => {
     expect(generateSenderName(null, [0])).toEqual([])
+  })
+})
+
+describe('displayName', () => {
+  it('個人は「姓 名」', () => {
+    expect(displayName(contact())).toBe('佐藤 一郎')
+    expect(displayName(contact({ givenName: '' }))).toBe('佐藤')
+  })
+
+  it('法人カードや個人名がない場合は会社名', () => {
+    expect(displayName(contact({ isCompany: true, organization: '佐藤商店' }))).toBe('佐藤商店')
+    expect(displayName(contact({ familyName: '', givenName: '', organization: '佐藤商店' }))).toBe(
+      '佐藤商店',
+    )
+  })
+
+  it('連絡先がなければ空', () => {
+    expect(displayName(null)).toBe('')
   })
 })

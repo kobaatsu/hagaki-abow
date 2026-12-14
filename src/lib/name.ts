@@ -39,3 +39,10 @@ export const generateSenderName = (
   // 名が空でも姓を表示するため、本人の行は必ず残す
   return [{ familyName: person.familyName, givenName: person.givenName }, ...related]
 }
+
+/** 一覧やタイトルに出す名前。法人カードや個人名がない場合は会社名 */
+export const displayName = (person: Contact | null): string => {
+  if (person === null) return ''
+  const personName = [person.familyName, person.givenName].filter((s) => s !== '').join(' ')
+  return person.isCompany || personName === '' ? person.organization : personName
+}
