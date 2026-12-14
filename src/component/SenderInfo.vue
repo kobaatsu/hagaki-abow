@@ -1,21 +1,33 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+import { parseSender } from '@/composables/useSenderStorage'
 import { formatAddressFlat } from '@/lib/address'
-import { decodeVCardBytes, parseVCards } from '@/lib/vcard'
+import { displayName } from '@/lib/name'
+import { decodeVCardBytes } from '@/lib/vcard'
 
 import type { Contact } from '@/types/Contact'
 import type { Message } from '@/types/Message'
 
+/** 読み込んだ差出人。senderVCard から作られるため、このコンポーネントでは読むだけ */
+const { sender } = defineProps<{ sender: Contact | null }>()
+
 const messages = defineModel<Message[]>('messages', { required: true })
 const printSender = defineModel<boolean>('printSender', { required: true })
-const sender = defineModel<Contact | null>('sender', { required: true })
+/** 差出人の vCard の元のテキスト。localStorage に保存される。null で削除 */
+const senderVCard = defineModel<string | null>('senderVCard', { required: true })
 const senderAddressIndex = defineModel<number>('senderAddressIndex', { required: true })
 const senderRelatedIndexes = defineModel<number[]>('senderRelatedIndexes', { required: true })
 const senderEmailIndex = defineModel<number>('senderEmailIndex', { required: true })
 const showQr = defineModel<boolean>('showQr', { required: true })
 
+/** ファイル入力は読み込み用。読み込みが終わったら空に戻し、保存済みの差出人はタイトルに表示する */
 const senderFile = ref<File | File[] | null>(null)
+
+const title = computed(() => {
+  const name = displayName(sender)
+  return name === '' ? '差出人' : `差出人: ${name}`
+})
 
 const pushMessage = (msg: Message): void => {
   messages.value = [...messages.value, msg]
@@ -25,26 +37,32 @@ const pushMessage = (msg: Message): void => {
 const firstFile = (value: File | File[] | null): File | null =>
   (Array.isArray(value) ? value[0] : value) ?? null
 
+/** 読み込みに失敗しても、保存済みの差出人は消さない */
 const loadSenderFile = async (file: File | null): Promise<void> => {
-  if (file === null) {
-    sender.value = null
-    return
-  }
+  if (file === null) return
   try {
-    const [contact] = parseVCards(decodeVCardBytes(new Uint8Array(await file.arrayBuffer())))
+    const text = decodeVCardBytes(new Uint8Array(await file.arrayBuffer()))
     // 読み込み中に別のファイルが選ばれていたら、古い結果は捨てる
     if (firstFile(senderFile.value) !== file) return
-    if (contact === undefined) {
-      sender.value = null
+    if (parseSender(text) === null) {
       pushMessage({ type: 'error', text: '差出人の vCard を読み込めませんでした' })
       return
     }
-    sender.value = contact
+    senderVCard.value = text
   } catch (error) {
     if (firstFile(senderFile.value) !== file) return
-    sender.value = null
     pushMessage({ type: 'error', text: `読み込みに失敗しました: ${String(error)}` })
+  } finally {
+    if (firstFile(senderFile.value) === file) senderFile.value = null
   }
+}
+
+const emit = defineEmits<{ removeSender: [] }>()
+
+/** 削除前に始まった読み込みが、削除のあとで差出人を保存し直さないよう、ファイル選択も空にする */
+const deleteSender = (): void => {
+  senderFile.value = null
+  emit('removeSender')
 }
 
 watch(senderFile, (value) => {
@@ -54,7 +72,7 @@ watch(senderFile, (value) => {
 
 <template>
   <section>
-    <v-card title="差出人">
+    <v-card :title="title">
       <v-card-text>
         <v-switch v-model="printSender" color="primary" label="差出人を印刷する" />
         <v-file-input
@@ -65,6 +83,21 @@ watch(senderFile, (value) => {
           prepend-icon="mdi-card-account-details-outline"
           :disabled="!printSender"
         />
+        <!--
+          共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする。
+          保存値が vCard として読めない (sender が null) 場合も消せるよう、保存テキストの有無で表示する
+        -->
+        <div v-if="senderVCard !== null" class="mb-4 text-end">
+          <v-btn
+            color="error"
+            prepend-icon="mdi-delete-outline"
+            size="small"
+            variant="tonal"
+            @click="deleteSender"
+          >
+            保存した差出人を削除
+          </v-btn>
+        </div>
         <v-radio-group
           v-if="sender?.addresses.length"
           v-model="senderAddressIndex"
