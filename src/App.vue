@@ -75,7 +75,7 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
               :sender-email="senderEmail"
               :sender-names="senderNames"
               :sender-zip="senderZip"
-              :show-qr="printQr"
+              :print-qr="printQr"
               :template="selectedTemplate"
             />
           </div>
