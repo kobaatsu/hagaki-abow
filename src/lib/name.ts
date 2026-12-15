@@ -23,10 +23,10 @@ export const splitRelatedName = (value: string, familyName: string): PersonName 
 }
 
 /**
- * 差出人の名前を行ごとに組み立てる。
+ * 名前を行ごとに組み立てる (差出人・宛先で共通)。
  * 先頭は本人、以降は選択した連名 (vCard 上の並び順)。
  */
-export const generateSenderName = (
+export const generateNames = (
   person: Contact | null,
   relatedIndexes: number[] = [],
 ): PersonName[] => {
@@ -40,9 +40,13 @@ export const generateSenderName = (
   return [{ familyName: person.familyName, givenName: person.givenName }, ...related]
 }
 
-/** 一覧やタイトルに出す名前。法人カードや個人名がない場合は会社名 */
+/** 法人として扱うか。法人カード (X-ABShowAs:COMPANY) か、個人名がない場合 */
+export const isCompanyContact = (person: Contact): boolean =>
+  person.isCompany || (person.familyName === '' && person.givenName === '')
+
+/** 一覧やタイトルに出す名前。法人として扱う場合は会社名 */
 export const displayName = (person: Contact | null): string => {
   if (person === null) return ''
-  const personName = [person.familyName, person.givenName].filter((s) => s !== '').join(' ')
-  return person.isCompany || personName === '' ? person.organization : personName
+  if (isCompanyContact(person)) return person.organization
+  return [person.familyName, person.givenName].filter((s) => s !== '').join(' ')
 }

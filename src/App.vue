@@ -6,12 +6,15 @@ import PrintOut from '@/component/PrintOut.vue'
 import RecipientSelect from '@/component/RecipientSelect.vue'
 import SenderInfo from '@/component/SenderInfo.vue'
 import TemplateSelect from '@/component/TemplateSelect.vue'
+import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
-import { generateSenderName } from '@/lib/name'
+import { generateNames } from '@/lib/name'
+import { buildRecipientAtena } from '@/lib/recipient'
 import { templates } from '@/templates/index.ts'
 
 import type { TemplateEntry } from '@/templates/index.ts'
+import type { Contact } from '@/types/Contact'
 import type { Message } from '@/types/Message'
 
 const messages = ref<Message[]>([])
@@ -64,29 +67,52 @@ watch(
 
 const senderAddress = computed(() => formatAddressLines(sender.value, senderAddressIndex.value))
 const senderEmail = computed(() => sender.value?.emails[senderEmailIndex.value]?.value ?? '')
-const senderNames = computed(() => generateSenderName(sender.value, senderRelatedIndexes.value))
+const senderNames = computed(() => generateNames(sender.value, senderRelatedIndexes.value))
 const senderZip = computed(() => pickZip(sender.value, senderAddressIndex.value))
 /** QR コードを実際に印刷するか。メールアドレスがなければ印刷しない (名前の枠も縮めない) */
 const printQr = computed(() => showQr.value && senderEmail.value !== '')
+
+const {
+  recipients,
+  currentId: currentRecipientId,
+  current: currentRecipient,
+  add: addRecipients,
+  clear: clearRecipients,
+} = useRecipients()
+const recipientAtena = computed(() =>
+  currentRecipient.value ? buildRecipientAtena(currentRecipient.value.contact) : null,
+)
+const loadRecipients = (contacts: Contact[]): void => {
+  const { added, duplicated } = addRecipients(contacts)
+  if (added === 0) {
+    pushMessage({ type: 'info', text: 'すでに読み込み済みの宛先です' })
+    return
+  }
+  const skipped = duplicated > 0 ? `（一覧にある ${duplicated} 件は除きました）` : ''
+  pushMessage({ type: 'success', text: `${added} 件の宛先を読み込みました${skipped}` })
+}
+const loadRecipientsError = (text: string): void => {
+  pushMessage({ type: 'error', text })
+}
 </script>
 
 <template>
+  <div class="messages pa-5">
+    <v-alert
+      v-for="(msg, i) in messages"
+      :key="i"
+      :model-value="true"
+      :text="msg.text"
+      :timeout="10000"
+      :type="msg.type"
+      class="message-item"
+      closable
+      timer="top"
+      @update:model-value="dismissMessage(i)"
+    />
+  </div>
   <div class="wrap pa-4 h-screen d-flex flex-column">
-    <v-row v-if="messages.length" class="flex-0-0">
-      <v-col :cols="12">
-        <v-alert
-          v-for="(msg, i) in messages"
-          :key="i"
-          :model-value="true"
-          :text="msg.text"
-          :type="msg.type"
-          class="message-item"
-          closable
-          @update:model-value="dismissMessage(i)"
-        />
-      </v-col>
-    </v-row>
-    <v-row class="flex-fill">
+    <v-row class="flex-fill flex-nowrap h-100">
       <v-col :cols="8">
         <main class="d-flex flex-column ga-4 h-100">
           <nav>
@@ -100,13 +126,14 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
               :sender-names="senderNames"
               :sender-zip="senderZip"
               :print-qr="printQr"
+              :recipient="recipientAtena"
               :template="selectedTemplate"
             />
           </div>
         </main>
       </v-col>
-      <v-col :cols="4">
-        <aside class="d-flex flex-column ga-4">
+      <v-col :cols="4" class="side-col">
+        <aside class="side d-flex flex-column ga-4">
           <print-out />
           <sender-info
             :sender="sender"
@@ -119,7 +146,13 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
             v-model:showQr="showQr"
             @remove-sender="removeSender"
           />
-          <recipient-select />
+          <recipient-select
+            v-model:currentId="currentRecipientId"
+            v-model:recipients="recipients"
+            @clear="clearRecipients"
+            @load="loadRecipients"
+            @load-error="loadRecipientsError"
+          />
         </aside>
       </v-col>
     </v-row>
@@ -127,7 +160,28 @@ const printQr = computed(() => showQr.value && senderEmail.value !== '')
 </template>
 
 <style scoped>
+.messages {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 999;
+  opacity: 0.9;
+}
+
 .message-item + .message-item {
   margin-top: 8px;
+}
+
+/* 右カラムを画面の高さに収め、宛先一覧が残りの高さでスクロールするようにする */
+.side-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.side {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 </style>
