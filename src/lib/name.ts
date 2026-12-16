@@ -36,8 +36,13 @@ export const generateNames = (
     .map((i) => person.relatedNames[i]?.value ?? '')
     .filter((value) => value.trim() !== '')
     .map((value) => splitRelatedName(value, person.familyName))
+  // 個人名がない会社だけの連絡先は、会社名を本人の行に出す
+  const self: PersonName =
+    person.familyName === '' && person.givenName === ''
+      ? { familyName: person.organization, givenName: '' }
+      : { familyName: person.familyName, givenName: person.givenName }
   // 名が空でも姓を表示するため、本人の行は必ず残す
-  return [{ familyName: person.familyName, givenName: person.givenName }, ...related]
+  return [self, ...related]
 }
 
 /** 法人として扱うか。法人カード (X-ABShowAs:COMPANY) か、個人名がない場合 */

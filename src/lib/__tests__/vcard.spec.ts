@@ -165,6 +165,31 @@ describe('parseVCards', () => {
     const [contact] = parseVCards('BEGIN:VCARD\nVERSION:3.0\nFN:名無し\nEND:VCARD')
     expect(contact?.familyName).toBe('名無し')
   })
+
+  it('N がなくても、FN が会社名と同じなら個人名に入れない', () => {
+    const [contact] = parseVCards(
+      'BEGIN:VCARD\nVERSION:3.0\nN:;;;;\nFN:株式会社ハガキ\nORG:株式会社ハガキ\nEND:VCARD',
+    )
+    expect(contact).toMatchObject({ familyName: '', givenName: '', organization: '株式会社ハガキ' })
+  })
+
+  it('FN と会社名は空白の違いを無視して比べ、部署名があっても会社名の部分と比べる', () => {
+    const [spaced, withUnit] = parseVCards(
+      [
+        'BEGIN:VCARD\nVERSION:3.0\nFN:株式会社 ハガキ\nORG:株式会社ハガキ\nEND:VCARD',
+        'BEGIN:VCARD\nVERSION:3.0\nFN:株式会社ハガキ\nORG:株式会社ハガキ;営業部\nEND:VCARD',
+      ].join('\n'),
+    )
+    expect(spaced?.familyName).toBe('')
+    expect(withUnit).toMatchObject({ familyName: '', organization: '株式会社ハガキ 営業部' })
+  })
+
+  it('FN が会社名と違えば、今までどおり姓に使う', () => {
+    const [contact] = parseVCards(
+      'BEGIN:VCARD\nVERSION:3.0\nFN:佐藤 太郎\nORG:株式会社ハガキ\nEND:VCARD',
+    )
+    expect(contact).toMatchObject({ familyName: '佐藤 太郎', organization: '株式会社ハガキ' })
+  })
 })
 
 describe('pickAddress', () => {

@@ -67,6 +67,11 @@ describe('generateNames', () => {
     expect(generateNames(contact())).toEqual([{ familyName: '佐藤', givenName: '一郎' }])
   })
 
+  it('個人名がない会社だけの連絡先は、会社名を本人の行に出す (差出人が会社の場合)', () => {
+    const company = contact({ familyName: '', givenName: '', organization: '株式会社ハガキ' })
+    expect(generateNames(company)).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
+  })
+
   it('選んだ連名を vCard の並び順で続ける。姓が違う人はその行に姓を持つ', () => {
     expect(generateNames(contact(), [2, 1, 0])).toEqual([
       { familyName: '佐藤', givenName: '一郎' },

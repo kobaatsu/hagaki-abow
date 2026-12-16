@@ -7,6 +7,7 @@ import {
   loadResultMessage,
   partitionByAtena,
 } from '../recipient'
+import { parseVCards } from '../vcard'
 
 import type { Contact, PostalAddress } from '@/types/Contact'
 
@@ -49,6 +50,16 @@ describe('buildRecipientAtena', () => {
 
   it('法人カードは会社名に「御中」を付ける', () => {
     const atena = buildRecipientAtena(contact({ isCompany: true, organization: '株式会社ハガキ' }))
+    expect(atena.names).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
+    expect(atena.honorific).toBe('御中')
+  })
+
+  it('X-ABShowAs のない会社だけの vCard (FN と ORG が同じ) にも「御中」を付ける', () => {
+    const [company] = parseVCards(
+      'BEGIN:VCARD\nVERSION:3.0\nN:;;;;\nFN:株式会社ハガキ\nORG:株式会社ハガキ\nEND:VCARD',
+    )
+    if (company === undefined) throw new Error('vCard を読み込めませんでした')
+    const atena = buildRecipientAtena(company)
     expect(atena.names).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
     expect(atena.honorific).toBe('御中')
   })
