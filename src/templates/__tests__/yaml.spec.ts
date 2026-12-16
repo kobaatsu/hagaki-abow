@@ -12,7 +12,7 @@ describe('YAML テンプレートの読み込み', () => {
     expect(hagaki).toMatchObject({
       layout: { width: 100, footer: null },
       elements: {
-        recipientAddress: { font: { size: 14, color: '#000000' }, frame: { left: 84.7 } },
+        recipientAddress: { font: { size: 14, color: '#000000' }, frame: { left: 70 } },
       },
     })
   })

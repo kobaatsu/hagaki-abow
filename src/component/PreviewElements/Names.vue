@@ -5,29 +5,34 @@ import { computed } from 'vue'
 import { fontToStyle, frameToStyle, mm } from '@/lib/style'
 
 import type { PersonName } from '@/types/Name'
-import type { TextElement } from '@/types/Templates'
+import type { Frame, TextElement } from '@/types/Templates'
+
+/** QR コードとの間に空ける余白 (mm) */
+const QR_GAP = 4
 
 const {
   element,
   names = [],
   honorific,
   isRecipient,
-  printQr,
+  qrFrame,
 } = defineProps<{
   element?: TextElement
   honorific?: string
   isRecipient?: boolean
   /** 1 要素が 1 行。姓が空の行は姓の欄を空けて名を揃える */
   names?: PersonName[]
-  printQr?: boolean
+  /** 印刷する QR コードの枠。縦書きの差出人名はこの枠の手前で終わるよう高さを詰める */
+  qrFrame?: Frame
 }>()
 
 const baseStyle = computed(() => (element?.font ? fontToStyle(element.font) : {}))
 const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
-    if (!isRecipient && printQr && element.direction !== 'horizontal') {
-      base.height = mm(element.frame.height - 20)
+    if (!isRecipient && qrFrame && element.direction !== 'horizontal') {
+      const height = Math.min(element.frame.height, qrFrame.top - QR_GAP - element.frame.top)
+      base.height = mm(Math.max(0, height))
     }
     return base
   }
@@ -70,6 +75,7 @@ const honorificLength = computed(() => honorific && honorific.length + 'em')
   position: absolute;
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
 
 .name-line {

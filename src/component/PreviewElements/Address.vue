@@ -25,6 +25,9 @@ const positionStyle = computed(() => (element?.frame ? frameToStyle(element.fram
 <style scoped>
 .address {
   position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .line {

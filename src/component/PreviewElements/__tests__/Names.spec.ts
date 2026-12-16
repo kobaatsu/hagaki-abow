@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import Names from '../Names.vue'
 
 import type { PersonName } from '@/types/Name'
+import type { Frame, TextElement } from '@/types/Templates'
 
 const mountNames = (names: PersonName[]) => mount(Names, { props: { names } })
 
@@ -48,5 +49,33 @@ describe('Names', () => {
   it('どの行にも名がなければ名の欄を出さない', () => {
     const wrapper = mountNames([{ familyName: '佐藤商店', givenName: '' }])
     expect(slotsOf(wrapper)).toEqual([['family']])
+  })
+
+  describe('QR コードを印刷するときの差出人名の高さ', () => {
+    const font = { fontFamily: ['serif'], size: 12, color: '#000000' }
+    const element = (direction?: TextElement['direction']): TextElement => ({
+      font,
+      direction,
+      frame: { left: 6, top: 68, width: 15, height: 68 },
+    })
+    const qrFrame: Frame = { left: 6, top: 115, width: 15, height: 20 }
+    const heightOf = (props: Record<string, unknown>): string =>
+      (mount(Names, { props }).element as HTMLElement).style.height
+
+    it('縦書きなら QR の枠の 4mm 手前で終わる高さに詰める', () => {
+      expect(heightOf({ element: element(), qrFrame })).toBe('43mm')
+    })
+
+    it('QR を印刷しなければ枠の高さのまま', () => {
+      expect(heightOf({ element: element() })).toBe('68mm')
+    })
+
+    it('横書きなら高さを変えない', () => {
+      expect(heightOf({ element: element('horizontal'), qrFrame })).toBe('68mm')
+    })
+
+    it('宛名には適用しない', () => {
+      expect(heightOf({ element: element(), qrFrame, isRecipient: true })).toBe('68mm')
+    })
   })
 })

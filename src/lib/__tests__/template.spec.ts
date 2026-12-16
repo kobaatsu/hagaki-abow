@@ -120,7 +120,7 @@ describe('resolveTemplate', () => {
 
   it('frame の一部だけを上書きし、残りは共通定義を引き継ぐ', () => {
     const { elements } = resolveTemplate(formats, toTemplate(nenga))
-    expect(elements.senderAddress.frame).toEqual({ left: 28, top: 60, width: 5.9, height: 58 })
+    expect(elements.senderAddress.frame).toEqual({ left: 22, top: 60, width: 15, height: 60 })
     expect(elements.senderAddress.font).toEqual(format.elements.senderAddress.font)
   })
 
@@ -135,7 +135,7 @@ describe('resolveTemplate', () => {
 
   it('共通定義にない項目を追加できる', () => {
     const { layout, elements } = resolveTemplate(formats, toTemplate(kanseiHorizontal))
-    expect(elements.senderName.align).toBe('center')
+    expect(elements.senderName.align).toBe('end')
     expect(elements.senderName.direction).toBe('horizontal')
     expect(layout).toEqual(format.layout)
   })

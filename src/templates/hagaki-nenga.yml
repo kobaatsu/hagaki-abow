@@ -22,13 +22,19 @@ layout:
       top: 130
     imageSrc: nenga-otoshidama
 elements:
+  recipientAddress:
+    frame:
+      height: 96
+  recipientName:
+    frame:
+      height: 96
   senderAddress:
     frame:
-      height: 58
+      height: 60
       top: 60
   senderName:
     frame:
-      height: 58
+      height: 60
       top: 60
   senderMailAddress:
     frame:
