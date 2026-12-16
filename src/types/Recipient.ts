@@ -10,6 +10,8 @@ export interface RecipientEntry {
   contact: Contact
   /** 印刷対象にするか */
   checked: boolean
+  /** 印刷する関連名のインデックス */
+  relatedNameIndexes: number[]
 }
 
 /** はがきに流し込む宛先のデータ */

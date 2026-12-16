@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
@@ -22,9 +22,36 @@ const contact = (familyName: string): Contact => ({
 })
 
 const entries: RecipientEntry[] = [
-  { id: 0, contact: contact('佐藤'), checked: true },
-  { id: 1, contact: contact('鈴木'), checked: false },
+  { id: 0, contact: contact('佐藤'), checked: true, relatedNameIndexes: [] },
+  { id: 1, contact: contact('鈴木'), checked: false, relatedNameIndexes: [] },
 ]
+
+/** 関連名 (連名の候補) を持つ宛先 */
+const familyEntries = (relatedNameIndexes: number[]): RecipientEntry[] => [
+  {
+    id: 0,
+    contact: {
+      ...contact('佐藤'),
+      relatedNames: [
+        { label: '配偶者', value: '花子' },
+        { label: '子', value: '一郎' },
+      ],
+    },
+    checked: true,
+    relatedNameIndexes,
+  },
+  entries[1]!,
+]
+
+// v-menu の位置合わせは ResizeObserver を使うが、jsdom にはないため何もしないものを置く
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  },
+)
 
 // body に付けたコンポーネントとダイアログを、テストごとに片付ける
 enableAutoUnmount(afterEach)
@@ -67,6 +94,19 @@ const openRejectedDialog = async (
   if (button === undefined) throw new Error(`${label} のボタンがありません`)
   await button.trigger('click')
   await flushPromises()
+}
+
+/** index 番目の宛先の連名メニューを開き、メニュー内のチェックボックスを返す */
+const openRelatedNameMenu = async (
+  wrapper: ReturnType<typeof mountRecipientSelect>,
+  index: number,
+): Promise<HTMLInputElement[]> => {
+  const button = wrapper.findAll('.recipient-list .v-list-item__append button')[index]
+  if (button === undefined) throw new Error('連名メニューのボタンがありません')
+  await button.trigger('click')
+  await flushPromises()
+  // v-menu は body へ teleport するため、document から探す
+  return [...document.querySelectorAll<HTMLInputElement>('.v-overlay input[type="checkbox"]')]
 }
 
 /** 読み込み用のダイアログ (先頭の v-dialog) */
@@ -166,6 +206,63 @@ describe('RecipientSelect', () => {
       { id: 1, checked: true },
     ])
     expect(wrapper.emitted('update:currentId')).toBeUndefined()
+  })
+
+  it('連名メニューに関連名を並べ、選んでいるものにチェックを付ける', async () => {
+    const wrapper = mountRecipientSelect(familyEntries([1]))
+    const checkboxes = await openRelatedNameMenu(wrapper, 0)
+    expect(checkboxes.map((c) => c.getAttribute('aria-label'))).toEqual([
+      '佐藤 花子 を印刷対象にする',
+      '佐藤 一郎 を印刷対象にする',
+    ])
+    expect(checkboxes.map((c) => c.checked)).toEqual([false, true])
+  })
+
+  it('選んだ連名を、アドレスブックの並び順で宛先のサブタイトルに出す', () => {
+    const wrapper = mountRecipientSelect(familyEntries([1, 0]))
+    const subtitles = wrapper.findAll('.recipient-list .v-list-item-subtitle').map((s) => s.text())
+    expect(subtitles[0]).toBe('花子 / 一郎')
+  })
+
+  it('連名を選んでいなければサブタイトルを出さない', () => {
+    const wrapper = mountRecipientSelect(familyEntries([]))
+    expect(wrapper.findAll('.recipient-list .v-list-item-subtitle')).toHaveLength(0)
+  })
+
+  it('連名をチェックすると、その宛先の連名に加え、ほかの宛先は変えない', async () => {
+    const wrapper = mountRecipientSelect(familyEntries([1]))
+    const checkboxes = await openRelatedNameMenu(wrapper, 0)
+    checkboxes[0]!.click()
+    await flushPromises()
+    const [updated] = wrapper.emitted('update:recipients')?.[0] ?? []
+    expect(updated).toMatchObject([
+      { id: 0, checked: true, relatedNameIndexes: [1, 0] },
+      { id: 1, checked: false, relatedNameIndexes: [] },
+    ])
+  })
+
+  it('連名のチェックを外すと、その宛先の連名から除く', async () => {
+    const wrapper = mountRecipientSelect(familyEntries([0, 1]))
+    const checkboxes = await openRelatedNameMenu(wrapper, 0)
+    checkboxes[0]!.click()
+    await flushPromises()
+    expect(wrapper.emitted('update:recipients')?.[0]?.[0]).toMatchObject([
+      { id: 0, relatedNameIndexes: [1] },
+      { id: 1, relatedNameIndexes: [] },
+    ])
+  })
+
+  it('連名を変えても、元の一覧は書き換えない', async () => {
+    const recipients = familyEntries([])
+    const wrapper = mountRecipientSelect(recipients)
+    const checkboxes = await openRelatedNameMenu(wrapper, 0)
+    checkboxes[1]!.click()
+    await flushPromises()
+    expect(wrapper.emitted('update:recipients')?.[0]?.[0]).toMatchObject([
+      { id: 0, relatedNameIndexes: [1] },
+      { id: 1 },
+    ])
+    expect(recipients[0]?.relatedNameIndexes).toEqual([])
   })
 
   it('一部だけチェックされていれば、すべてチェックする', async () => {
