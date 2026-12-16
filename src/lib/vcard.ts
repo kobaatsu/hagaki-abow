@@ -197,6 +197,12 @@ const preferenceOf = (prop: VCardProperty): number | null => {
   return ranks.length === 0 ? null : Math.min(...ranks)
 }
 
+/** 空白の違いを無視して、name が candidates のどれかと同じか */
+const isSameName = (name: string, candidates: string[]): boolean => {
+  const key = (s: string): string => s.replace(/\s+/g, '')
+  return candidates.some((candidate) => candidate !== '' && key(candidate) === key(name))
+}
+
 const buildContact = (props: VCardProperty[]): Contact => {
   const groupLabels = new Map<string, string>()
   for (const p of props) {
@@ -216,6 +222,8 @@ const buildContact = (props: VCardProperty[]): Contact => {
     relatedNames: [],
   }
   let formattedName = ''
+  /** ORG の先頭の要素 (会社名。2 つ目以降は部署名) */
+  let companyName = ''
 
   for (const p of props) {
     const value = decodedValue(p)
@@ -230,12 +238,14 @@ const buildContact = (props: VCardProperty[]): Contact => {
       case 'FN':
         formattedName = unescapeText(value).trim()
         break
-      case 'ORG':
-        contact.organization = splitComponents(value)
+      case 'ORG': {
+        const units = splitComponents(value)
           .map((s) => s.trim())
           .filter((s) => s !== '')
-          .join(' ')
+        contact.organization = units.join(' ')
+        companyName = units[0] ?? ''
         break
+      }
       case 'X-ABSHOWAS':
         contact.isCompany = value.trim().toUpperCase() === 'COMPANY'
         break
@@ -275,8 +285,14 @@ const buildContact = (props: VCardProperty[]): Contact => {
     }
   }
 
-  // N がない場合は FN を姓として使う
-  if (contact.familyName === '' && contact.givenName === '' && formattedName !== '') {
+  // N がない場合は FN を姓として使う。ただし FN が会社名と同じなら、会社だけの連絡先なので
+  // 個人名は空のままにする (X-ABShowAs がなくても法人として扱い「御中」を付けるため)
+  if (
+    contact.familyName === '' &&
+    contact.givenName === '' &&
+    formattedName !== '' &&
+    !isSameName(formattedName, [contact.organization, companyName])
+  ) {
     contact.familyName = formattedName
   }
   return contact

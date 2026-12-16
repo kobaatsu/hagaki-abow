@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 
-import { displayName, generateSenderName, splitRelatedName } from '../name'
+import { displayName, generateNames, splitRelatedName } from '../name'
 
 import type { Contact } from '@/types/Contact'
 
@@ -62,13 +62,18 @@ describe('splitRelatedName', () => {
   })
 })
 
-describe('generateSenderName', () => {
+describe('generateNames', () => {
   it('連名を選ばなければ本人だけ', () => {
-    expect(generateSenderName(contact())).toEqual([{ familyName: '佐藤', givenName: '一郎' }])
+    expect(generateNames(contact())).toEqual([{ familyName: '佐藤', givenName: '一郎' }])
+  })
+
+  it('個人名がない会社だけの連絡先は、会社名を本人の行に出す (差出人が会社の場合)', () => {
+    const company = contact({ familyName: '', givenName: '', organization: '株式会社ハガキ' })
+    expect(generateNames(company)).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
   })
 
   it('選んだ連名を vCard の並び順で続ける。姓が違う人はその行に姓を持つ', () => {
-    expect(generateSenderName(contact(), [2, 1, 0])).toEqual([
+    expect(generateNames(contact(), [2, 1, 0])).toEqual([
       { familyName: '佐藤', givenName: '一郎' },
       { familyName: '', givenName: 'さくら' },
       { familyName: '', givenName: '次郎' },
@@ -77,7 +82,7 @@ describe('generateSenderName', () => {
   })
 
   it('存在しない位置や重複した位置は無視する', () => {
-    expect(generateSenderName(contact(), [1, 1, 9])).toEqual([
+    expect(generateNames(contact(), [1, 1, 9])).toEqual([
       { familyName: '佐藤', givenName: '一郎' },
       { familyName: '', givenName: '次郎' },
     ])
@@ -85,11 +90,11 @@ describe('generateSenderName', () => {
 
   it('名が空でも姓を表示するため本人の行を残す', () => {
     const person = contact({ familyName: '佐藤商店', givenName: '', relatedNames: [] })
-    expect(generateSenderName(person)).toEqual([{ familyName: '佐藤商店', givenName: '' }])
+    expect(generateNames(person)).toEqual([{ familyName: '佐藤商店', givenName: '' }])
   })
 
   it('連絡先がなければ空', () => {
-    expect(generateSenderName(null, [0])).toEqual([])
+    expect(generateNames(null, [0])).toEqual([])
   })
 })
 

@@ -13,9 +13,12 @@ import {
 
 import type { TemplateEntry } from '@/templates'
 import type { PersonName } from '@/types/Name'
+import type { RecipientAtena } from '@/types/Recipient'
 
 const { template, printSender } = defineProps<{
   printSender?: boolean
+  /** プレビューに表示する宛先。宛先を読み込んでいなければ null */
+  recipient?: RecipientAtena | null
   senderAddress?: string[]
   senderEmail?: string
   senderNames?: PersonName[]
@@ -26,13 +29,6 @@ const { template, printSender } = defineProps<{
 
 // 仮
 const mode = 'mode-preview'
-const recipientAddress = ['東京都千代田区千代田1-2-3', 'あおぞらマンション301']
-const recipientNames: PersonName[] = [
-  { familyName: '佐藤', givenName: '太郎' },
-  { familyName: '', givenName: '花子' },
-  { familyName: '', givenName: '一太郎' },
-]
-const recipientHonorific = '様'
 
 const sheetStyles = computed(() => {
   // 仮ズーム
@@ -60,17 +56,20 @@ const sheetStyles = computed(() => {
       <preview-element-recipient-zip
         :font="template.elements.recipientZip.font"
         :frames="template.layout.recipientZip"
+        :zip="recipient?.zip"
       />
-      <preview-element-address
-        :address="recipientAddress"
-        :element="template.elements.recipientAddress"
-      />
-      <preview-element-names
-        :honorific="recipientHonorific"
-        :names="recipientNames"
-        :element="template.elements.recipientName"
-        :is-recipient="true"
-      />
+      <template v-if="recipient">
+        <preview-element-address
+          :address="recipient.address"
+          :element="template.elements.recipientAddress"
+        />
+        <preview-element-names
+          :honorific="recipient.honorific"
+          :names="recipient.names"
+          :element="template.elements.recipientName"
+          :is-recipient="true"
+        />
+      </template>
       <template v-if="printSender">
         <preview-element-address
           :address="senderAddress"

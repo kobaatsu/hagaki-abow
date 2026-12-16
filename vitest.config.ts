@@ -11,6 +11,7 @@ export default mergeConfig(
       root: fileURLToPath(new URL('./', import.meta.url)),
       // Vuetify は各コンポーネントで CSS を import するため、Vite で変換させる
       server: { deps: { inline: ['vuetify'] } },
+      setupFiles: ['./src/test/setup.ts'],
     },
   }),
 )

@@ -43,7 +43,13 @@ export const preferredAddressIndex = (person: Contact | null): number => {
  * 郵便番号を枠に入れる 7 桁の数字の配列にする。
  * 全角数字やハイフン・〒などの記号を許容し、足りない桁は空文字で埋める。
  */
+/** 郵便番号から数字だけを取り出す。全角数字は半角にする */
+const zipDigitsOf = (zip: string): string => jaconv.toHan(zip).replace(/\D/g, '')
+
 export const toZipDigits = (zip: string): string[] => {
-  const digits = jaconv.toHan(zip).replace(/\D/g, '')
+  const digits = zipDigitsOf(zip)
   return Array.from({ length: ZIP_LENGTH }, (_, i) => digits[i] ?? '')
 }
+
+/** 郵便番号が 7 桁そろっているか。全角数字やハイフン・〒などの記号は許容する */
+export const isCompleteZip = (zip: string): boolean => zipDigitsOf(zip).length === ZIP_LENGTH

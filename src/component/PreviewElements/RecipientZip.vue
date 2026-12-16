@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { toZipDigits } from '@/lib/address'
 import { fontToStyle, frameToStyle } from '@/lib/style'
 
 import type { Font, RecipientZipFrames } from '@/types/Templates'
 
-const { font, frames } = defineProps<{ font?: Font; frames?: RecipientZipFrames }>()
+const { font, frames, zip } = defineProps<{
+  font?: Font
+  frames?: RecipientZipFrames
+  zip?: string
+}>()
 
 /** 1 桁目から順に並べた各桁の枠のスタイル */
 const digitStyles = computed(() =>
@@ -25,9 +30,8 @@ const digitStyles = computed(() =>
 // ベースのスタイル
 const baseStyle = computed(() => (font ? fontToStyle(font) : {}))
 
-// 仮郵便番号(実際はpropsで受け取る)
-const zip = '368-9482'
-const zipDigits = zip.split('-').join('').split('')
+/** 枠に入れる 7 桁。宛先がなければ空の枠だけ表示する */
+const zipDigits = computed(() => toZipDigits(zip ?? ''))
 </script>
 
 <template>
