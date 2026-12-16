@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import {
   appendRecipients,
   buildRecipientAtena,
+  defaultHonorific,
   hasCompleteAtena,
   loadResultMessage,
   partitionByAtena,
@@ -40,18 +41,49 @@ describe('buildRecipientAtena', () => {
       zip: '100-0001',
       address: ['東京都千代田区千代田1-1-1', 'あおぞらマンション 1203号室'],
       names: [{ familyName: '佐藤', givenName: '太郎' }],
-      honorific: '様',
+      honorifics: ['様'],
     })
   })
 
   it('アドレスブックで敬称が指定されていればそちらを使う', () => {
-    expect(buildRecipientAtena(contact({ honorificSuffix: '先生' })).honorific).toBe('先生')
+    expect(buildRecipientAtena(contact({ honorificSuffix: '先生' })).honorifics).toEqual(['先生'])
+  })
+
+  it('指定した敬称を本人の行に付け、連名の行には「様」を付ける', () => {
+    const atena = buildRecipientAtena(
+      contact({
+        honorificSuffix: '先生',
+        relatedNames: [
+          { label: '配偶者', value: '花子' },
+          { label: '子', value: '一郎' },
+        ],
+      }),
+      [0, 1],
+      '殿',
+    )
+    expect(atena.names.map((n) => n.givenName)).toEqual(['太郎', '花子', '一郎'])
+    expect(atena.honorifics).toEqual(['殿', '様', '様'])
+  })
+
+  it('指定した敬称が空白だけなら初期値を使う', () => {
+    expect(buildRecipientAtena(contact({ honorificSuffix: '先生' }), [], ' ').honorifics).toEqual([
+      '先生',
+    ])
+  })
+
+  it('法人として扱う場合も、指定した敬称を会社名に付ける', () => {
+    const atena = buildRecipientAtena(
+      contact({ isCompany: true, organization: '株式会社ハガキ' }),
+      [],
+      '様',
+    )
+    expect(atena.honorifics).toEqual(['様'])
   })
 
   it('法人カードは会社名に「御中」を付ける', () => {
     const atena = buildRecipientAtena(contact({ isCompany: true, organization: '株式会社ハガキ' }))
     expect(atena.names).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
-    expect(atena.honorific).toBe('御中')
+    expect(atena.honorifics).toEqual(['御中'])
   })
 
   it('X-ABShowAs のない会社だけの vCard (FN と ORG が同じ) にも「御中」を付ける', () => {
@@ -61,7 +93,7 @@ describe('buildRecipientAtena', () => {
     if (company === undefined) throw new Error('vCard を読み込めませんでした')
     const atena = buildRecipientAtena(company)
     expect(atena.names).toEqual([{ familyName: '株式会社ハガキ', givenName: '' }])
-    expect(atena.honorific).toBe('御中')
+    expect(atena.honorifics).toEqual(['御中'])
   })
 
   it('個人名がなければ法人として扱う', () => {
@@ -69,7 +101,7 @@ describe('buildRecipientAtena', () => {
       contact({ familyName: '', givenName: '', organization: 'ハガキ商会' }),
     )
     expect(atena.names).toEqual([{ familyName: 'ハガキ商会', givenName: '' }])
-    expect(atena.honorific).toBe('御中')
+    expect(atena.honorifics).toEqual(['御中'])
   })
 
   it('優先度の順位が最も小さい住所を使う', () => {
@@ -88,6 +120,27 @@ describe('buildRecipientAtena', () => {
   })
 })
 
+describe('defaultHonorific', () => {
+  it('アドレスブックで敬称が指定されていればそれを使う', () => {
+    expect(defaultHonorific(contact({ honorificSuffix: ' 先生 ' }))).toBe('先生')
+    expect(
+      defaultHonorific(
+        contact({ honorificSuffix: '様', isCompany: true, organization: '株式会社ハガキ' }),
+      ),
+    ).toBe('様')
+  })
+
+  it('指定がなければ、個人は「様」、法人として扱う場合は「御中」', () => {
+    expect(defaultHonorific(contact())).toBe('様')
+    expect(defaultHonorific(contact({ isCompany: true, organization: '株式会社ハガキ' }))).toBe(
+      '御中',
+    )
+    expect(
+      defaultHonorific(contact({ familyName: '', givenName: '', organization: 'ハガキ商会' })),
+    ).toBe('御中')
+  })
+})
+
 describe('appendRecipients', () => {
   const sato = contact()
   const suzuki = contact({ familyName: '鈴木', givenName: '花子' })
@@ -95,8 +148,8 @@ describe('appendRecipients', () => {
   it('末尾に追加し、読み込んだ順に id を振って印刷対象にする', () => {
     const result = appendRecipients([], [sato, suzuki])
     expect(result.recipients).toEqual([
-      { id: 0, contact: sato, checked: true, relatedNameIndexes: [] },
-      { id: 1, contact: suzuki, checked: true, relatedNameIndexes: [] },
+      { id: 0, contact: sato, checked: true, relatedNameIndexes: [], honorific: '様' },
+      { id: 1, contact: suzuki, checked: true, relatedNameIndexes: [], honorific: '様' },
     ])
     expect(result.added).toBe(2)
     expect(result.duplicated).toBe(0)
@@ -110,6 +163,13 @@ describe('appendRecipients', () => {
     expect(result.duplicated).toBe(1)
   })
 
+  it('読み込んだ宛先の敬称は、アドレスブックの敬称か「様」「御中」にする', () => {
+    const company = contact({ isCompany: true, organization: '株式会社ハガキ' })
+    const teacher = contact({ familyName: '田中', honorificSuffix: '先生' })
+    const result = appendRecipients([], [company, teacher])
+    expect(result.recipients.map((r) => r.honorific)).toEqual(['御中', '先生'])
+  })
+
   it('同じファイルの中で重複していても1件だけ追加する', () => {
     const result = appendRecipients([], [sato, { ...sato }])
     expect(result.added).toBe(1)
@@ -117,11 +177,13 @@ describe('appendRecipients', () => {
   })
 
   it('既存の宛先のチェック状態は変えず、id は既存の最大値の次から振る', () => {
-    const current = [{ id: 5, contact: sato, checked: false, relatedNameIndexes: [] }]
+    const current = [
+      { id: 5, contact: sato, checked: false, relatedNameIndexes: [], honorific: '先生' },
+    ]
     const result = appendRecipients(current, [suzuki])
     expect(result.recipients).toEqual([
-      { id: 5, contact: sato, checked: false, relatedNameIndexes: [] },
-      { id: 6, contact: suzuki, checked: true, relatedNameIndexes: [] },
+      { id: 5, contact: sato, checked: false, relatedNameIndexes: [], honorific: '先生' },
+      { id: 6, contact: suzuki, checked: true, relatedNameIndexes: [], honorific: '様' },
     ])
   })
 })

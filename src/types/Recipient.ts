@@ -12,6 +12,8 @@ export interface RecipientEntry {
   checked: boolean
   /** 印刷する関連名のインデックス */
   relatedNameIndexes: number[]
+  /** 本人の行に付ける敬称。読み込んだときは defaultHonorific の値 */
+  honorific: string
 }
 
 /** はがきに流し込む宛先のデータ */
@@ -20,6 +22,6 @@ export interface RecipientAtena {
   /** 1 行目が都道府県〜番地、2 行目以降が建物名など */
   address: string[]
   names: PersonName[]
-  /** 敬称 (様・御中など)。全行に付ける */
-  honorific: string
+  /** 行ごとの敬称 (様・御中など)。names と同じ並び */
+  honorifics: string[]
 }

@@ -22,8 +22,8 @@ const contact = (familyName: string): Contact => ({
 })
 
 const entries: RecipientEntry[] = [
-  { id: 0, contact: contact('佐藤'), checked: true, relatedNameIndexes: [] },
-  { id: 1, contact: contact('鈴木'), checked: false, relatedNameIndexes: [] },
+  { id: 0, contact: contact('佐藤'), checked: true, relatedNameIndexes: [], honorific: '様' },
+  { id: 1, contact: contact('鈴木'), checked: false, relatedNameIndexes: [], honorific: '様' },
 ]
 
 /** 関連名 (連名の候補) を持つ宛先 */
@@ -39,6 +39,7 @@ const familyEntries = (relatedNameIndexes: number[]): RecipientEntry[] => [
     },
     checked: true,
     relatedNameIndexes,
+    honorific: '様',
   },
   entries[1]!,
 ]
@@ -263,6 +264,33 @@ describe('RecipientSelect', () => {
       { id: 1 },
     ])
     expect(recipients[0]?.relatedNameIndexes).toEqual([])
+  })
+
+  it('敬称を変えると、その宛先の敬称だけを変え、元の一覧は書き換えない', async () => {
+    const recipients = familyEntries([])
+    const wrapper = mountRecipientSelect(recipients)
+    await openRelatedNameMenu(wrapper, 0)
+    const input = document.querySelector<HTMLInputElement>('.v-overlay input[type="text"]')
+    if (input === null) throw new Error('敬称の入力欄がありません')
+    expect(input.value).toBe('様')
+    input.value = '先生'
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+    expect(wrapper.emitted('update:recipients')?.[0]?.[0]).toMatchObject([
+      { id: 0, honorific: '先生' },
+      { id: 1, honorific: '様' },
+    ])
+    expect(recipients[0]?.honorific).toBe('様')
+    expect(recipients[0]?.contact.honorificSuffix).toBe('')
+  })
+
+  it('敬称を初期値から変えていれば、一覧の名前のあとに添える', () => {
+    const wrapper = mountRecipientSelect([
+      { ...entries[0]!, honorific: '先生' },
+      { ...entries[1]!, honorific: '' },
+    ])
+    const titles = wrapper.findAll('.recipient-list .v-list-item-title').map((t) => t.text())
+    expect(titles).toEqual(['佐藤 太郎 [先生]', '鈴木 太郎'])
   })
 
   it('一部だけチェックされていれば、すべてチェックする', async () => {

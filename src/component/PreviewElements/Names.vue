@@ -13,12 +13,12 @@ const QR_GAP = 4
 const {
   element,
   names = [],
-  honorific,
+  honorifics,
   isRecipient,
   qrFrame,
 } = defineProps<{
   element?: TextElement
-  honorific?: string
+  honorifics?: string[]
   isRecipient?: boolean
   /** 1 要素が 1 行。姓が空の行は姓の欄を空けて名を揃える */
   names?: PersonName[]
@@ -48,10 +48,13 @@ const maxLength = (values: string[]): number => Math.max(0, ...values.map((v) =>
 
 const familyNameMax = computed(() => maxLength(names.map((n) => n.familyName)))
 const givenNameMax = computed(() => maxLength(names.map((n) => n.givenName)))
+const honorificMax = computed(() => maxLength(honorifics ?? []))
 
 const familyNameLength = computed(() => `${familyNameMax.value}em`)
 const nameLength = computed(() => `${givenNameMax.value}em`)
-const honorificLength = computed(() => honorific && honorific.length + 'em')
+const honorificLength = computed(() =>
+  honorificMax.value > 0 ? `${honorificMax.value}em` : undefined,
+)
 </script>
 
 <template>
@@ -65,7 +68,9 @@ const honorificLength = computed(() => honorific && honorific.length + 'em')
         jaconv.toZen(name.familyName)
       }}</span>
       <span v-if="givenNameMax > 0" class="name-slot name">{{ jaconv.toZen(name.givenName) }}</span>
-      <span v-if="honorific" class="name-slot honorific">{{ jaconv.toZen(honorific) }}</span>
+      <span v-if="honorifics?.length" class="name-slot honorific">{{
+        jaconv.toZen(honorifics[i] ?? '')
+      }}</span>
     </div>
   </div>
 </template>

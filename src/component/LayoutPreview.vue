@@ -71,7 +71,7 @@ const sheetStyles = computed(() => {
         />
         <preview-element-names
           :element="template.elements.recipientName"
-          :honorific="recipient.honorific"
+          :honorifics="recipient.honorifics"
           :is-recipient="true"
           :names="recipient.names"
           class="print-area"
