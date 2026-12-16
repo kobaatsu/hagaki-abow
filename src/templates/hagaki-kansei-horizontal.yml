@@ -6,29 +6,29 @@ elements:
     font:
       size: 11
     frame:
-      height: 7.8
-      width: 65
-      left: 28
-      top: 37.5
+      height: 20
+      width: 84
+      left: 8
+      top: 36
   recipientName:
     direction: horizontal
     frame:
-      height: 10.7
-      width: 65
-      left: 30
-      top: 58.7
+      height: 25
+      width: 84
+      left: 8
+      top: 58
   senderAddress:
     direction: horizontal
     frame:
-      height: 15
-      width: 75
-      left: 20
-      top: 105
+      height: 18
+      width: 73
+      left: 22
+      top: 100
   senderName:
-    align: center
+    align: end
     direction: horizontal
     frame:
-      height: 10
-      width: 75
-      left: 20
-      top: 120
+      height: 18
+      width: 73
+      left: 22
+      top: 118

@@ -79,9 +79,9 @@ elements:
       size: 14
       color: '#000000'
     frame:
-      height: 100
-      width: 8.3
-      left: 84.7
+      height: 118
+      width: 24
+      left: 70
       top: 24
   recipientName:
     align: center
@@ -98,10 +98,10 @@ elements:
       weight: 600
       color: '#000000'
     frame:
-      height: 95
-      width: 10.7
-      left: 59.3
-      top: 25.5
+      height: 118
+      width: 30
+      left: 39
+      top: 24
   recipientZip:
     font:
       fontFamily: *font-gothic
@@ -114,20 +114,20 @@ elements:
       size: 10
       color: '#000000'
     frame:
-      height: 62
-      width: 5.9
-      left: 28
-      top: 71
+      height: 68
+      width: 15
+      left: 22
+      top: 68
   senderName:
     font:
       fontFamily: *font-mincho
       size: 12
       color: '#000000'
     frame:
-      height: 60
-      width: 7.1
-      left: 12
-      top: 72
+      height: 68
+      width: 15
+      left: 6
+      top: 68
   senderZip:
     font:
       fontFamily: *font-gothic

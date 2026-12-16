@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { mm } from '@/lib/style'
 import {
@@ -29,6 +29,10 @@ const { template, printSender } = defineProps<{
 
 // 仮
 const mode = 'mode-preview'
+
+// 【開発用】印刷範囲の表示制御
+const isVisible = ref(false)
+const isAreaVisible = computed(() => (isVisible.value ? 'is-visible' : 'is-hidden'))
 
 const sheetStyles = computed(() => {
   // 仮ズーム
@@ -62,24 +66,32 @@ const sheetStyles = computed(() => {
         <preview-element-address
           :address="recipient.address"
           :element="template.elements.recipientAddress"
+          class="print-area"
+          :class="isAreaVisible"
         />
         <preview-element-names
-          :honorific="recipient.honorific"
-          :names="recipient.names"
           :element="template.elements.recipientName"
+          :honorific="recipient.honorific"
           :is-recipient="true"
+          :names="recipient.names"
+          class="print-area"
+          :class="isAreaVisible"
         />
       </template>
       <template v-if="printSender">
         <preview-element-address
           :address="senderAddress"
           :element="template.elements.senderAddress"
+          class="print-area"
+          :class="isAreaVisible"
         />
         <preview-element-names
-          :names="senderNames"
           :element="template.elements.senderName"
           :is-recipient="false"
-          :print-qr="printQr"
+          :names="senderNames"
+          :qr-frame="printQr ? template.elements.senderMailAddress.frame : undefined"
+          class="print-area"
+          :class="isAreaVisible"
         />
         <preview-element-qrcode
           v-if="printQr"
@@ -129,5 +141,10 @@ const sheetStyles = computed(() => {
   line-height: 1;
   letter-spacing: 2.8mm;
   color: var(--guide-element);
+}
+
+/* 【開発用】印刷範囲をチェックする際に使用 */
+.print-area.is-visible {
+  outline: 1px solid red;
 }
 </style>
