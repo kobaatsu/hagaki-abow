@@ -8,4 +8,9 @@ describe('App', () => {
     const wrapper = mount(App)
     expect(wrapper.text()).toBeTruthy()
   })
+
+  it('メッセージがなければ、画面上部を覆うメッセージ欄を描画しない', () => {
+    const wrapper = mount(App)
+    expect(wrapper.find('.messages').exists()).toBe(false)
+  })
 })

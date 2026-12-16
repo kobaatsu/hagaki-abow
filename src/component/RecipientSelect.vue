@@ -35,16 +35,26 @@ const rejectedNames = ref<string[]>([])
 const isRejectedDialogOpen = ref(false)
 const UNNAMED_CONTACT = '（名前のない連絡先）'
 
+/**
+ * 「一覧をクリア」を押した回数。読み込みの途中でクリアされたら、その読み込みの結果は捨てる
+ * (クリアした一覧に、クリア前に始めた読み込みの宛先が戻らないようにする)
+ */
+let clearGeneration = 0
+
 const toFileList = (value: File | File[]): File[] => (Array.isArray(value) ? value : [value])
 
 const loadFiles = async (selected: File[]): Promise<void> => {
+  const generation = clearGeneration
   const contacts: Contact[] = []
   for (const file of selected) {
     try {
-      const found = parseVCards(decodeVCardBytes(new Uint8Array(await file.arrayBuffer())))
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (generation !== clearGeneration) return
+      const found = parseVCards(decodeVCardBytes(bytes))
       if (found.length === 0) emit('loadError', `${file.name} から vCard を読み込めませんでした`)
       contacts.push(...found)
     } catch (error) {
+      if (generation !== clearGeneration) return
       emit('loadError', `${file.name} の読み込みに失敗しました: ${String(error)}`)
     }
   }
@@ -81,6 +91,8 @@ const toggleAllChecked = (checked: boolean): void => {
 }
 
 const clearList = (): void => {
+  clearGeneration += 1
+  files.value = []
   rejectedNames.value = []
   emit('clear')
 }
@@ -143,6 +155,7 @@ const clearList = (): void => {
           >
             <template #prepend>
               <v-checkbox-btn
+                :aria-label="listHeader"
                 color="success"
                 density="compact"
                 :indeterminate="checkedCount > 0 && checkedCount < recipients.length"

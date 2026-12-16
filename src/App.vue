@@ -92,7 +92,7 @@ const loadRecipientsError = (text: string): void => {
 </script>
 
 <template>
-  <div class="messages pa-5">
+  <div v-if="messages.length" class="messages pa-5">
     <v-alert
       v-for="(msg, i) in messages"
       :key="i"
@@ -162,6 +162,12 @@ const loadRecipientsError = (text: string): void => {
   width: 100vw;
   z-index: 999;
   opacity: 0.9;
+  /* アラートの周りの余白では、下にあるひな形の選択や印刷ボタンを押せるようにする */
+  pointer-events: none;
+}
+
+.message-item {
+  pointer-events: auto;
 }
 
 .message-item + .message-item {

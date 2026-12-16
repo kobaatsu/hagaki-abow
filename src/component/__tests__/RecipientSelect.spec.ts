@@ -37,6 +37,20 @@ const mountRecipientSelect = (recipients: RecipientEntry[] = [], currentId: numb
     global: { plugins: [createVuetify({ components, directives })] },
   })
 
+/** arrayBuffer() の完了をテストから操作できるファイル (読み込みの途中の状態を作る) */
+const deferredFile = (text: string, name: string) => {
+  const file = new File([text], name)
+  const buffer = file.arrayBuffer()
+  let resolve: () => void = () => {}
+  let reject: (error: Error) => void = () => {}
+  const gate = new Promise<void>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  Object.defineProperty(file, 'arrayBuffer', { value: async () => gate.then(() => buffer) })
+  return { file, resolve: () => resolve(), reject: (error: Error) => reject(error) }
+}
+
 const findButton = (wrapper: ReturnType<typeof mountRecipientSelect>, label: string) =>
   wrapper.findAll('button').find((b) => b.text().includes(label))
 
@@ -226,6 +240,41 @@ describe('RecipientSelect', () => {
     expect(findButton(wrapper, '読み込まなかった宛先')).toBeDefined()
     await dropFiles(wrapper, [new File([vcard('佐藤')], 'b.vcf')])
     expect(findButton(wrapper, '読み込まなかった宛先')).toBeUndefined()
+  })
+
+  it('読み込みの途中で一覧をクリアしたら、その読み込みの結果は反映しない', async () => {
+    const wrapper = mountRecipientSelect(entries)
+    const pending = deferredFile([vcard('田中'), vcardWithoutAddress('鈴木')].join('\n'), 'a.vcf')
+    await dropFiles(wrapper, [pending.file])
+    await findButton(wrapper, '一覧をクリア')?.trigger('click')
+    pending.resolve()
+    await flushPromises()
+    expect(wrapper.emitted('clear')).toHaveLength(1)
+    expect(wrapper.emitted('load')).toBeUndefined()
+    expect(findButton(wrapper, '読み込まなかった宛先')).toBeUndefined()
+  })
+
+  it('読み込みの途中で一覧をクリアしたら、その読み込みのエラーも伝えない', async () => {
+    const wrapper = mountRecipientSelect(entries)
+    const pending = deferredFile('', 'broken.vcf')
+    await dropFiles(wrapper, [pending.file])
+    await findButton(wrapper, '一覧をクリア')?.trigger('click')
+    pending.reject(new Error('読み込み失敗'))
+    await flushPromises()
+    expect(wrapper.emitted('loadError')).toBeUndefined()
+  })
+
+  it('クリアしたあとに始めた読み込みは反映する', async () => {
+    const wrapper = mountRecipientSelect(entries)
+    await findButton(wrapper, '一覧をクリア')?.trigger('click')
+    await dropFiles(wrapper, [new File([vcard('田中')], 'a.vcf')])
+    expect(wrapper.emitted('load')?.[0]?.[0]).toMatchObject([{ familyName: '田中' }])
+  })
+
+  it('「すべてチェック」のチェックボックスに、操作の名前を付ける', () => {
+    const wrapper = mountRecipientSelect(entries)
+    const toggleAll = wrapper.findAll('input[type="checkbox"]')[0]
+    expect(toggleAll?.attributes('aria-label')).toBe('すべてチェックする')
   })
 
   it('一覧をクリアすると、弾いた宛先も消す', async () => {
