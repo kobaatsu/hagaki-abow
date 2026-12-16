@@ -73,6 +73,22 @@ watch(senderFile, (value) => {
 <template>
   <section>
     <v-card :title="title">
+      <template #append>
+        <!--
+          共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする。
+          保存値が vCard として読めない (sender が null) 場合も消せるよう、保存テキストの有無で表示する
+        -->
+        <v-btn
+          v-if="senderVCard !== null"
+          color="error"
+          prepend-icon="mdi-delete-outline"
+          size="small"
+          variant="tonal"
+          @click="deleteSender"
+        >
+          保存した差出人を削除
+        </v-btn>
+      </template>
       <v-card-text>
         <v-switch v-model="printSender" color="primary" label="差出人を印刷する" />
         <v-file-input
@@ -83,21 +99,6 @@ watch(senderFile, (value) => {
           prepend-icon="mdi-card-account-details-outline"
           :disabled="!printSender"
         />
-        <!--
-          共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする。
-          保存値が vCard として読めない (sender が null) 場合も消せるよう、保存テキストの有無で表示する
-        -->
-        <div v-if="senderVCard !== null" class="mb-4 text-end">
-          <v-btn
-            color="error"
-            prepend-icon="mdi-delete-outline"
-            size="small"
-            variant="tonal"
-            @click="deleteSender"
-          >
-            保存した差出人を削除
-          </v-btn>
-        </div>
         <v-radio-group
           v-if="sender?.addresses.length"
           v-model="senderAddressIndex"
