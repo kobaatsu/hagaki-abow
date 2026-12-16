@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import RecipientItem from '@/component/RecipientItem.vue'
 import { displayName } from '@/lib/name'
 import { partitionByAtena } from '@/lib/recipient'
 import { decodeVCardBytes, parseVCards } from '@/lib/vcard'
@@ -80,10 +81,16 @@ const listHeader = computed(() =>
   checkedCount.value !== recipients.value.length ? 'すべてチェックする' : 'すべてのチェックを外す',
 )
 
-const setChecked = (id: number, value: unknown): void => {
-  recipients.value = recipients.value.map((r) =>
-    r.id === id ? { ...r, checked: value === true } : r,
-  )
+const setChecked = (id: number, checked: boolean): void => {
+  recipients.value = recipients.value.map((r) => (r.id === id ? { ...r, checked } : r))
+}
+
+const setRelatedName = (id: number, index: number, checked: boolean): void => {
+  recipients.value = recipients.value.map((r) => {
+    if (r.id !== id) return r
+    const others = r.relatedNameIndexes.filter((i) => i !== index)
+    return { ...r, relatedNameIndexes: checked ? [...others, index] : others }
+  })
 }
 
 const toggleAllChecked = (checked: boolean): void => {
@@ -164,24 +171,14 @@ const clearList = (): void => {
             </template>
           </v-list-item>
           <v-list class="recipient-list" density="compact">
-            <v-list-item
+            <recipient-item
               v-for="recipient in recipients"
               :key="recipient.id"
-              :active="recipient.id === currentId"
-              :title="displayName(recipient.contact)"
-              color="primary"
-              @click="currentId = recipient.id"
-            >
-              <template #prepend>
-                <v-checkbox-btn
-                  :aria-label="`${displayName(recipient.contact)} を印刷対象にする`"
-                  :model-value="recipient.checked"
-                  density="compact"
-                  @click.stop
-                  @update:model-value="setChecked(recipient.id, $event)"
-                />
-              </template>
-            </v-list-item>
+              :recipient="recipient"
+              v-model:current-id="currentId"
+              @set-checked="setChecked"
+              @set-related-name="setRelatedName"
+            />
           </v-list>
           <div class="mt-4 d-flex align-center justify-space-between">
             <span>{{ checkedCount }} / {{ recipients.length }} 件を印刷</span>

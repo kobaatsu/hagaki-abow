@@ -18,7 +18,10 @@ export const COMPANY_HONORIFIC = '御中'
  * - 個人は本人の名前に「様」。アドレスブックで敬称が指定されていればそちらを優先する
  * - 法人として扱う場合は会社名に「御中」
  */
-export const buildRecipientAtena = (contact: Contact): RecipientAtena => {
+export const buildRecipientAtena = (
+  contact: Contact,
+  relatedNameIndexes: number[] = [],
+): RecipientAtena => {
   const index = preferredAddressIndex(contact)
   const zip = pickZip(contact, index)
   const address = formatAddressLines(contact, index)
@@ -33,7 +36,7 @@ export const buildRecipientAtena = (contact: Contact): RecipientAtena => {
   return {
     zip,
     address,
-    names: generateNames(contact),
+    names: generateNames(contact, relatedNameIndexes),
     honorific: contact.honorificSuffix !== '' ? contact.honorificSuffix : PERSON_HONORIFIC,
   }
 }
@@ -81,7 +84,7 @@ export const appendRecipients = (current: RecipientEntry[], contacts: Contact[])
       continue
     }
     keys.add(key)
-    added.push({ id: nextId, contact, checked: true })
+    added.push({ id: nextId, contact, checked: true, relatedNameIndexes: [] })
     nextId += 1
   }
   return { recipients: [...current, ...added], added: added.length, duplicated }

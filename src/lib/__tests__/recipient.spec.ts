@@ -95,8 +95,8 @@ describe('appendRecipients', () => {
   it('末尾に追加し、読み込んだ順に id を振って印刷対象にする', () => {
     const result = appendRecipients([], [sato, suzuki])
     expect(result.recipients).toEqual([
-      { id: 0, contact: sato, checked: true },
-      { id: 1, contact: suzuki, checked: true },
+      { id: 0, contact: sato, checked: true, relatedNameIndexes: [] },
+      { id: 1, contact: suzuki, checked: true, relatedNameIndexes: [] },
     ])
     expect(result.added).toBe(2)
     expect(result.duplicated).toBe(0)
@@ -117,11 +117,11 @@ describe('appendRecipients', () => {
   })
 
   it('既存の宛先のチェック状態は変えず、id は既存の最大値の次から振る', () => {
-    const current = [{ id: 5, contact: sato, checked: false }]
+    const current = [{ id: 5, contact: sato, checked: false, relatedNameIndexes: [] }]
     const result = appendRecipients(current, [suzuki])
     expect(result.recipients).toEqual([
-      { id: 5, contact: sato, checked: false },
-      { id: 6, contact: suzuki, checked: true },
+      { id: 5, contact: sato, checked: false, relatedNameIndexes: [] },
+      { id: 6, contact: suzuki, checked: true, relatedNameIndexes: [] },
     ])
   })
 })

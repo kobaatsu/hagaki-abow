@@ -80,7 +80,9 @@ const {
   clear: clearRecipients,
 } = useRecipients()
 const recipientAtena = computed(() =>
-  currentRecipient.value ? buildRecipientAtena(currentRecipient.value.contact) : null,
+  currentRecipient.value
+    ? buildRecipientAtena(currentRecipient.value.contact, currentRecipient.value.relatedNameIndexes)
+    : null,
 )
 const loadRecipients = (contacts: Contact[], rejectedCount: number): void => {
   const { added, duplicated } = addRecipients(contacts)
