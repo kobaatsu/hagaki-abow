@@ -72,7 +72,7 @@ watch(senderFile, (value) => {
 
 <template>
   <section>
-    <v-card :title="title">
+    <v-card :title="title" class="sender-card">
       <template #append>
         <!--
           共用パソコンでも消せるよう、「差出人を印刷する」がオフでも押せるようにする。
@@ -80,6 +80,7 @@ watch(senderFile, (value) => {
         -->
         <v-btn
           v-if="senderVCard !== null"
+          class="sender-delete-button"
           color="error"
           prepend-icon="mdi-delete-outline"
           size="small"
@@ -156,3 +157,24 @@ watch(senderFile, (value) => {
     </v-card>
   </section>
 </template>
+
+<style scoped>
+.sender-card :deep(.v-card-item) {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
+.sender-card :deep(.v-card-item__append) {
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.sender-delete-button {
+  max-width: 100%;
+}
+
+.sender-delete-button :deep(.v-btn__content) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
