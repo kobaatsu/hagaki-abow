@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test'
 
-import { appendRecipients, buildRecipientAtena } from '../recipient'
+import {
+  appendRecipients,
+  buildRecipientAtena,
+  hasCompleteAtena,
+  loadResultMessage,
+  partitionByAtena,
+} from '../recipient'
 
 import type { Contact, PostalAddress } from '@/types/Contact'
 
@@ -106,5 +112,76 @@ describe('appendRecipients', () => {
       { id: 5, contact: sato, checked: false },
       { id: 6, contact: suzuki, checked: true },
     ])
+  })
+})
+
+describe('hasCompleteAtena', () => {
+  it('郵便番号・住所・宛名がそろっていれば true', () => {
+    expect(hasCompleteAtena(contact())).toBe(true)
+    expect(hasCompleteAtena(contact({ isCompany: true, organization: '株式会社ハガキ' }))).toBe(
+      true,
+    )
+  })
+
+  it('住所が登録されていなければ false', () => {
+    expect(hasCompleteAtena(contact({ addresses: [] }))).toBe(false)
+  })
+
+  it('印刷に使う住所の郵便番号が 7 桁そろっていなければ false', () => {
+    expect(hasCompleteAtena(contact({ addresses: [address({ postalCode: '' })] }))).toBe(false)
+    expect(hasCompleteAtena(contact({ addresses: [address({ postalCode: '100' })] }))).toBe(false)
+  })
+
+  it('郵便番号だけで住所の文字がなければ false', () => {
+    const empty = address({ region: '', locality: '', street: '' })
+    expect(hasCompleteAtena(contact({ addresses: [empty] }))).toBe(false)
+  })
+
+  it('個人名も会社名もなければ false', () => {
+    expect(hasCompleteAtena(contact({ familyName: '', givenName: '' }))).toBe(false)
+  })
+
+  it('優先する住所で判定する (ほかの住所がそろっていても使わない)', () => {
+    const preferred = address({ postalCode: '', preference: 1 })
+    expect(hasCompleteAtena(contact({ addresses: [address(), preferred] }))).toBe(false)
+  })
+})
+
+describe('partitionByAtena', () => {
+  it('宛名がそろっているものとそろっていないものに、順序を保って分ける', () => {
+    const a = contact({ familyName: '佐藤' })
+    const b = contact({ familyName: '鈴木', addresses: [] })
+    const c = contact({ familyName: '田中' })
+    expect(partitionByAtena([a, b, c])).toEqual({ accepted: [a, c], rejected: [b] })
+  })
+})
+
+describe('loadResultMessage', () => {
+  it('追加した件数を伝える', () => {
+    expect(loadResultMessage(3, 0, 0)).toEqual({
+      type: 'success',
+      text: '3 件の宛先を読み込みました',
+    })
+  })
+
+  it('一覧にあったものと、宛名が足りず読み込まなかったものの件数を添える', () => {
+    expect(loadResultMessage(3, 1, 2)).toEqual({
+      type: 'success',
+      text: '3 件の宛先を読み込みました（一覧にある 1 件は除きました。2 件は郵便番号・住所・宛名が足りないため読み込みませんでした）',
+    })
+  })
+
+  it('1 件も追加せず、宛名が足りないものがあれば警告する', () => {
+    expect(loadResultMessage(0, 0, 2)).toEqual({
+      type: 'warning',
+      text: '宛先を読み込めませんでした（2 件は郵便番号・住所・宛名が足りないため読み込みませんでした）',
+    })
+  })
+
+  it('すべて一覧にあれば読み込み済みと伝える', () => {
+    expect(loadResultMessage(0, 2, 0)).toEqual({
+      type: 'info',
+      text: 'すでに読み込み済みの宛先です',
+    })
   })
 })

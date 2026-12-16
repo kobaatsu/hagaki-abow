@@ -10,7 +10,7 @@ import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
 import { generateNames } from '@/lib/name'
-import { buildRecipientAtena } from '@/lib/recipient'
+import { buildRecipientAtena, loadResultMessage } from '@/lib/recipient'
 import { templates } from '@/templates/index.ts'
 
 import type { TemplateEntry } from '@/templates/index.ts'
@@ -82,14 +82,9 @@ const {
 const recipientAtena = computed(() =>
   currentRecipient.value ? buildRecipientAtena(currentRecipient.value.contact) : null,
 )
-const loadRecipients = (contacts: Contact[]): void => {
+const loadRecipients = (contacts: Contact[], rejectedCount: number): void => {
   const { added, duplicated } = addRecipients(contacts)
-  if (added === 0) {
-    pushMessage({ type: 'info', text: 'すでに読み込み済みの宛先です' })
-    return
-  }
-  const skipped = duplicated > 0 ? `（一覧にある ${duplicated} 件は除きました）` : ''
-  pushMessage({ type: 'success', text: `${added} 件の宛先を読み込みました${skipped}` })
+  pushMessage(loadResultMessage(added, duplicated, rejectedCount))
 }
 const loadRecipientsError = (text: string): void => {
   pushMessage({ type: 'error', text })

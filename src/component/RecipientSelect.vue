@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { displayName } from '@/lib/name'
+import { partitionByAtena } from '@/lib/recipient'
 import { decodeVCardBytes, parseVCards } from '@/lib/vcard'
 
 import type { Contact } from '@/types/Contact'
@@ -12,8 +13,11 @@ const recipients = defineModel<RecipientEntry[]>('recipients', { required: true 
 const currentId = defineModel<number | null>('currentId', { required: true })
 
 const emit = defineEmits<{
-  /** 読み込んだ連絡先 (1 件以上) */
-  load: [contacts: Contact[]]
+  /**
+   * 1 件以上の連絡先を読み込んだ。contacts は宛名がそろっているもの (0 件のこともある)、
+   * rejectedCount は郵便番号・住所・宛名がそろわず読み込まなかった件数
+   */
+  load: [contacts: Contact[], rejectedCount: number]
   /** 読み込めなかったファイルの説明 */
   loadError: [text: string]
   clear: []
@@ -21,6 +25,15 @@ const emit = defineEmits<{
 
 /** ファイルの選択欄は読み込み用。読み込みが終わったら空に戻す */
 const files = ref<File[]>([])
+const isUploadDialogOpen = ref(false)
+
+/**
+ * 最後の読み込みで、郵便番号・住所・宛名がそろわず読み込まなかった連絡先の名前。
+ * 空でなければボタンを出し、押すとダイアログで一覧を見せる
+ */
+const rejectedNames = ref<string[]>([])
+const isRejectedDialogOpen = ref(false)
+const UNNAMED_CONTACT = '（名前のない連絡先）'
 
 const toFileList = (value: File | File[]): File[] => (Array.isArray(value) ? value : [value])
 
@@ -35,16 +48,27 @@ const loadFiles = async (selected: File[]): Promise<void> => {
       emit('loadError', `${file.name} の読み込みに失敗しました: ${String(error)}`)
     }
   }
-  if (contacts.length > 0) emit('load', contacts)
-  if (files.value === selected) files.value = []
+  const { accepted, rejected } = partitionByAtena(contacts)
+  // 前回の読み込み分は残さず、今回の読み込みで弾いたものだけを見せる
+  rejectedNames.value = rejected.map((contact) => displayName(contact) || UNNAMED_CONTACT)
+  if (contacts.length > 0) emit('load', accepted, rejected.length)
+  if (files.value === selected) {
+    files.value = []
+    // 読み込みの結果 (成功・エラーのメッセージ) はダイアログの背面に出るため、終わったら閉じる
+    isUploadDialogOpen.value = false
+  }
 }
 
-const onFilesUpdate = async (value: File | File[]): Promise<void> => {
+const onFilesUpdate = (value: File | File[]): void => {
   files.value = toFileList(value)
   if (files.value.length > 0) void loadFiles(files.value)
 }
 
 const checkedCount = computed(() => recipients.value.filter((r) => r.checked).length)
+
+const listHeader = computed(() =>
+  checkedCount.value !== recipients.value.length ? 'すべてチェックする' : 'すべてのチェックを外す',
+)
 
 const setChecked = (id: number, value: unknown): void => {
   recipients.value = recipients.value.map((r) =>
@@ -55,14 +79,32 @@ const setChecked = (id: number, value: unknown): void => {
 const toggleAllChecked = (checked: boolean): void => {
   recipients.value = recipients.value.map((r) => ({ ...r, checked }))
 }
+
+const clearList = (): void => {
+  rejectedNames.value = []
+  emit('clear')
+}
 </script>
 
 <template>
   <section class="recipient-select">
     <v-card title="宛先" class="recipients-card">
+      <template #append>
+        <v-btn
+          v-if="rejectedNames.length"
+          class="rejected-button"
+          append-icon="mdi-alert"
+          color="error"
+          size="small"
+          variant="text"
+          @click="isRejectedDialogOpen = true"
+        >
+          読み込まなかった宛先（{{ rejectedNames.length }} 件）
+        </v-btn>
+      </template>
       <v-card-text class="recipients-body">
         <div class="uploader-container">
-          <v-dialog max-width="500">
+          <v-dialog v-model="isUploadDialogOpen" max-width="500">
             <template v-slot:activator="{ props: activatePopup }">
               <p class="d-flex align-center justify-center">
                 <v-btn
@@ -73,7 +115,7 @@ const toggleAllChecked = (checked: boolean): void => {
                 />
               </p>
             </template>
-            <template v-slot:default="{ isActive }">
+            <template #default>
               <v-card>
                 <v-card-text>
                   <v-file-upload
@@ -88,29 +130,27 @@ const toggleAllChecked = (checked: boolean): void => {
                   />
                 </v-card-text>
                 <v-card-actions>
-                  <v-btn text="閉じる" @click="isActive.value = false" />
+                  <v-btn text="閉じる" @click="isUploadDialogOpen = false" />
                 </v-card-actions>
               </v-card>
             </template>
           </v-dialog>
         </div>
         <div v-if="recipients.length" class="list-container">
+          <v-list-item
+            :title="listHeader"
+            @click="toggleAllChecked(checkedCount !== recipients.length)"
+          >
+            <template #prepend>
+              <v-checkbox-btn
+                color="success"
+                density="compact"
+                :indeterminate="checkedCount > 0 && checkedCount < recipients.length"
+                :model-value="checkedCount === recipients.length"
+              />
+            </template>
+          </v-list-item>
           <v-list class="recipient-list" density="compact">
-            <v-list-item
-              :title="
-                checkedCount !== recipients.length ? 'すべてチェックする' : 'すべてのチェックを外す'
-              "
-              @click="toggleAllChecked(checkedCount !== recipients.length)"
-            >
-              <template #prepend>
-                <v-checkbox-btn
-                  color="success"
-                  density="compact"
-                  :indeterminate="checkedCount > 0 && checkedCount < recipients.length"
-                  :model-value="checkedCount === recipients.length"
-                />
-              </template>
-            </v-list-item>
             <v-list-item
               v-for="recipient in recipients"
               :key="recipient.id"
@@ -130,14 +170,14 @@ const toggleAllChecked = (checked: boolean): void => {
               </template>
             </v-list-item>
           </v-list>
-          <div class="mt-4 d-flex justify-space-between">
-            {{ checkedCount }} / {{ recipients.length }} 件を印刷
+          <div class="mt-4 d-flex align-center justify-space-between">
+            <span>{{ checkedCount }} / {{ recipients.length }} 件を印刷</span>
             <v-btn
               color="error"
               prepend-icon="mdi-delete-outline"
               size="small"
               variant="tonal"
-              @click="emit('clear')"
+              @click="clearList"
             >
               一覧をクリア
             </v-btn>
@@ -145,6 +185,24 @@ const toggleAllChecked = (checked: boolean): void => {
         </div>
       </v-card-text>
     </v-card>
+    <v-dialog v-model="isRejectedDialogOpen" max-width="500">
+      <v-card title="読み込まなかった宛先">
+        <v-card-text>
+          <p>
+            郵便番号・住所・宛名のいずれかが登録されていない連絡先は読み込みませんでした（{{
+              rejectedNames.length
+            }}
+            件）。
+          </p>
+          <ul class="rejected-list mt-2 ps-6">
+            <li v-for="(name, i) in rejectedNames" :key="i">{{ name }}</li>
+          </ul>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn text="OK" @click="isRejectedDialogOpen = false" />
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </section>
 </template>
 
@@ -162,6 +220,34 @@ const toggleAllChecked = (checked: boolean): void => {
   flex-direction: column;
   flex: 0 1 auto;
   min-height: 0;
+}
+
+/*
+ * 見出しの行は、既定ではタイトルの列が縮む。幅が狭いときにタイトル「宛先」が切れないよう、
+ * タイトルは中身の幅のまま残し、右端の「読み込まなかった宛先」の列を縮めて文言を省略する
+ */
+.recipients-card :deep(.v-card-item) {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
+.recipients-card :deep(.v-card-item__append) {
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.rejected-button {
+  max-width: 100%;
+}
+
+.rejected-button :deep(.v-btn__content) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rejected-list {
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
 .recipient-list {

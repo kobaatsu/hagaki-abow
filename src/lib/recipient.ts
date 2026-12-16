@@ -1,9 +1,10 @@
 /** 宛先の宛名データの組み立てと、一覧への追加。 */
 
-import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
-import { generateNames, isCompanyContact } from '@/lib/name'
+import { formatAddressLines, isCompleteZip, pickZip, preferredAddressIndex } from '@/lib/address'
+import { displayName, generateNames, isCompanyContact } from '@/lib/name'
 
 import type { Contact } from '@/types/Contact'
+import type { Message } from '@/types/Message'
 import type { RecipientAtena, RecipientEntry } from '@/types/Recipient'
 
 /** 個人の敬称の初期値 */
@@ -37,6 +38,22 @@ export const buildRecipientAtena = (contact: Contact): RecipientAtena => {
   }
 }
 
+/** 印刷に使う住所の郵便番号 (7 桁)・住所・宛名がそろっているか */
+export const hasCompleteAtena = (contact: Contact): boolean => {
+  const atena = buildRecipientAtena(contact)
+  return isCompleteZip(atena.zip) && atena.address.length > 0 && displayName(contact) !== ''
+}
+
+/** 宛名がそろっている連絡先と、そろっていないため読み込まない連絡先に分ける (順序は保つ) */
+export const partitionByAtena = (
+  contacts: Contact[],
+): { accepted: Contact[]; rejected: Contact[] } => {
+  const accepted: Contact[] = []
+  const rejected: Contact[] = []
+  for (const contact of contacts) (hasCompleteAtena(contact) ? accepted : rejected).push(contact)
+  return { accepted, rejected }
+}
+
 /** 同じ連絡先かを判定するためのキー。vCard に UID がないため、読み込んだ内容全体で比べる */
 const contactKey = (contact: Contact): string => JSON.stringify(contact)
 
@@ -68,4 +85,26 @@ export const appendRecipients = (current: RecipientEntry[], contacts: Contact[])
     nextId += 1
   }
   return { recipients: [...current, ...added], added: added.length, duplicated }
+}
+
+/**
+ * 宛先を読み込んだ結果のメッセージ。
+ * @param added 一覧に追加した件数
+ * @param duplicated すでに一覧にあったため追加しなかった件数
+ * @param rejected 郵便番号・住所・宛名がそろわず読み込まなかった件数
+ */
+export const loadResultMessage = (added: number, duplicated: number, rejected: number): Message => {
+  const notes = [
+    duplicated > 0 ? `一覧にある ${duplicated} 件は除きました` : '',
+    rejected > 0 ? `${rejected} 件は郵便番号・住所・宛名が足りないため読み込みませんでした` : '',
+  ].filter((note) => note !== '')
+  const detail = notes.length > 0 ? `（${notes.join('。')}）` : ''
+  if (added > 0) return { type: 'success', text: `${added} 件の宛先を読み込みました${detail}` }
+  if (rejected > 0) {
+    return {
+      type: 'warning',
+      text: `宛先を読み込めませんでした${detail}`,
+    }
+  }
+  return { type: 'info', text: 'すでに読み込み済みの宛先です' }
 }

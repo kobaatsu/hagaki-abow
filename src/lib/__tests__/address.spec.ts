@@ -6,6 +6,7 @@ import {
   pickZip,
   preferredAddressIndex,
   toAddressLines,
+  isCompleteZip,
   toZipDigits,
 } from '../address'
 
@@ -108,5 +109,18 @@ describe('toZipDigits', () => {
   it('足りない桁は空文字で埋める', () => {
     expect(toZipDigits('')).toEqual(['', '', '', '', '', '', ''])
     expect(toZipDigits('246')).toEqual(['2', '4', '6', '', '', '', ''])
+  })
+})
+
+describe('isCompleteZip', () => {
+  it('7 桁そろっていれば記号や全角数字を含んでもよい', () => {
+    expect(isCompleteZip('246-0789')).toBe(true)
+    expect(isCompleteZip('〒２４６－０７８９')).toBe(true)
+  })
+
+  it('空や桁が足りない・多いものはそろっていない', () => {
+    expect(isCompleteZip('')).toBe(false)
+    expect(isCompleteZip('246')).toBe(false)
+    expect(isCompleteZip('246-07890')).toBe(false)
   })
 })
