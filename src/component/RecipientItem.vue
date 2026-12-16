@@ -46,7 +46,11 @@ const relatedNames = computed(() =>
     <template #append>
       <v-menu v-model="menu" :close-on-content-click="false" location="end">
         <template v-slot:activator="{ props }">
-          <v-icon-btn icon="mdi-information" v-bind="props" />
+          <v-icon-btn
+            :aria-label="`${displayName(recipient.contact)} の詳細設定を開く`"
+            icon="mdi-information"
+            v-bind="props"
+          />
         </template>
         <v-card min-width="300">
           <v-list v-if="recipient.contact.relatedNames.length">
