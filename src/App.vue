@@ -81,7 +81,11 @@ const {
 } = useRecipients()
 const recipientAtena = computed(() =>
   currentRecipient.value
-    ? buildRecipientAtena(currentRecipient.value.contact, currentRecipient.value.relatedNameIndexes)
+    ? buildRecipientAtena(
+        currentRecipient.value.contact,
+        currentRecipient.value.relatedNameIndexes,
+        currentRecipient.value.honorific,
+      )
     : null,
 )
 const loadRecipients = (contacts: Contact[], rejectedCount: number): void => {

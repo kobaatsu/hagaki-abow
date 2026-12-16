@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { displayName } from '@/lib/name'
+import { defaultHonorific, resolveHonorific } from '@/lib/recipient'
 
 import type { RecipientEntry } from '@/types/Recipient'
 
@@ -13,9 +14,21 @@ const emit = defineEmits<{
   setChecked: [id: number, checked: boolean]
   /** 関連名 (連名) を宛名に入れるかを変えた。index は contact.relatedNames の位置 */
   setRelatedName: [id: number, index: number, checked: boolean]
+  /** 本人の行に付ける敬称を変えた */
+  setHonorific: [id: number, honorific: string]
 }>()
 
 const menu = ref(false)
+
+const name = computed(() => displayName(recipient.contact))
+
+/** 一覧に出す名前。敬称を初期値から変えていれば、名前のあとに添える */
+const title = computed(() => {
+  const honorific = resolveHonorific(recipient.contact, recipient.honorific)
+  return honorific === defaultHonorific(recipient.contact)
+    ? name.value
+    : `${name.value} [${honorific}]`
+})
 
 /** 選んだ連名。印字 (generateNames) と同じく、アドレスブックの並び順で空のものは除く */
 const relatedNames = computed(() =>
@@ -29,14 +42,14 @@ const relatedNames = computed(() =>
 <template>
   <v-list-item
     :active="recipient.id === currentId"
-    :title="displayName(recipient.contact)"
+    :title="title"
     :subtitle="relatedNames || undefined"
     color="primary"
     @click="currentId = recipient.id"
   >
     <template #prepend>
       <v-checkbox-btn
-        :aria-label="`${displayName(recipient.contact)} を印刷対象にする`"
+        :aria-label="`${name} を印刷対象にする`"
         :model-value="recipient.checked"
         density="compact"
         @click.stop
@@ -47,12 +60,21 @@ const relatedNames = computed(() =>
       <v-menu v-model="menu" :close-on-content-click="false" location="end">
         <template v-slot:activator="{ props }">
           <v-icon-btn
-            :aria-label="`${displayName(recipient.contact)} の詳細設定を開く`"
+            :aria-label="`${name} の詳細設定を開く`"
             icon="mdi-information"
             v-bind="props"
           />
         </template>
         <v-card min-width="300">
+          <v-card-text>
+            <v-text-field
+              :model-value="recipient.honorific"
+              label="敬称"
+              @update:model-value="emit('setHonorific', recipient.id, $event)"
+            >
+              <v-tooltip activator="parent" location="bottom"> 敬称は最初の宛名のみ適用 </v-tooltip>
+            </v-text-field>
+          </v-card-text>
           <v-list v-if="recipient.contact.relatedNames.length">
             <v-list-item
               v-for="(member, i) in recipient.contact.relatedNames"

@@ -21,6 +21,24 @@ const slotsOf = (wrapper: ReturnType<typeof mountNames>): string[][] =>
     )
 
 describe('Names', () => {
+  it('敬称は行ごとに、names と同じ並びで付ける', () => {
+    const wrapper = mount(Names, {
+      props: {
+        names: [
+          { familyName: '佐藤', givenName: '太郎' },
+          { familyName: '', givenName: '花子' },
+        ],
+        honorifics: ['先生', '様'],
+      },
+    })
+    expect(wrapper.findAll('.honorific').map((s) => s.text())).toEqual(['先生', '様'])
+  })
+
+  it('敬称がなければ敬称の欄を出さない', () => {
+    const wrapper = mountNames([{ familyName: '佐藤', givenName: '太郎' }])
+    expect(wrapper.findAll('.honorific')).toHaveLength(0)
+  })
+
   it('名が空の行でも、ほかの行に名があれば名の欄を確保する', () => {
     const wrapper = mountNames([
       { familyName: '佐藤', givenName: '' },

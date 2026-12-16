@@ -93,6 +93,10 @@ const setRelatedName = (id: number, index: number, checked: boolean): void => {
   })
 }
 
+const setHonorific = (id: number, honorific: string): void => {
+  recipients.value = recipients.value.map((r) => (r.id === id ? { ...r, honorific } : r))
+}
+
 const toggleAllChecked = (checked: boolean): void => {
   recipients.value = recipients.value.map((r) => ({ ...r, checked }))
 }
@@ -178,6 +182,7 @@ const clearList = (): void => {
               v-model:current-id="currentId"
               @set-checked="setChecked"
               @set-related-name="setRelatedName"
+              @set-honorific="setHonorific"
             />
           </v-list>
           <div class="mt-4 d-flex align-center justify-space-between">

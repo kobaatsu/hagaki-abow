@@ -13,31 +13,48 @@ export const PERSON_HONORIFIC = '様'
 export const COMPANY_HONORIFIC = '御中'
 
 /**
+ * 宛先の敬称の初期値。アドレスブックで敬称が指定されていればそれを使い、
+ * なければ法人として扱う場合は「御中」、個人は「様」
+ */
+export const defaultHonorific = (contact: Contact): string => {
+  const suffix = contact.honorificSuffix.trim()
+  if (suffix !== '') return suffix
+  return isCompanyContact(contact) ? COMPANY_HONORIFIC : PERSON_HONORIFIC
+}
+
+/** 本人の行に付ける敬称。画面で指定された敬称が空なら初期値を使う */
+export const resolveHonorific = (contact: Contact, honorific = ''): string =>
+  honorific.trim() !== '' ? honorific.trim() : defaultHonorific(contact)
+
+/**
  * 宛先の宛名データを作る。
  * - 住所は優先度の順位が最も小さいもの (なければ先頭)
- * - 個人は本人の名前に「様」。アドレスブックで敬称が指定されていればそちらを優先する
- * - 法人として扱う場合は会社名に「御中」
+ * - 本人の行には honorific (空なら初期値) を付け、連名の行には「様」を付ける
+ * - 法人として扱う場合は会社名の 1 行だけ
  */
 export const buildRecipientAtena = (
   contact: Contact,
   relatedNameIndexes: number[] = [],
+  honorific = '',
 ): RecipientAtena => {
   const index = preferredAddressIndex(contact)
   const zip = pickZip(contact, index)
   const address = formatAddressLines(contact, index)
+  const own = resolveHonorific(contact, honorific)
   if (isCompanyContact(contact)) {
     return {
       zip,
       address,
       names: [{ familyName: contact.organization, givenName: '' }],
-      honorific: COMPANY_HONORIFIC,
+      honorifics: [own],
     }
   }
+  const names = generateNames(contact, relatedNameIndexes)
   return {
     zip,
     address,
-    names: generateNames(contact, relatedNameIndexes),
-    honorific: contact.honorificSuffix !== '' ? contact.honorificSuffix : PERSON_HONORIFIC,
+    names,
+    honorifics: names.map((_, i) => (i === 0 ? own : PERSON_HONORIFIC)),
   }
 }
 
@@ -84,7 +101,13 @@ export const appendRecipients = (current: RecipientEntry[], contacts: Contact[])
       continue
     }
     keys.add(key)
-    added.push({ id: nextId, contact, checked: true, relatedNameIndexes: [] })
+    added.push({
+      id: nextId,
+      contact,
+      checked: true,
+      relatedNameIndexes: [],
+      honorific: defaultHonorific(contact),
+    })
     nextId += 1
   }
   return { recipients: [...current, ...added], added: added.length, duplicated }
