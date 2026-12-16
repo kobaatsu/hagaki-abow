@@ -160,7 +160,7 @@ watch(senderFile, (value) => {
 
 <style scoped>
 .sender-card :deep(.v-card-item) {
-  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .sender-card :deep(.v-card-item__append) {
