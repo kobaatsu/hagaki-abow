@@ -81,6 +81,7 @@ const honorificLength = computed(() =>
   display: flex;
   flex-direction: column;
   justify-content: center;
+  line-height: 1.2;
 }
 
 .name-line {

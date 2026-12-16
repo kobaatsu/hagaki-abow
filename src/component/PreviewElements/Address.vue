@@ -28,6 +28,7 @@ const positionStyle = computed(() => (element?.frame ? frameToStyle(element.fram
   display: flex;
   flex-direction: column;
   justify-content: center;
+  line-height: 1.2;
 }
 
 .line {
