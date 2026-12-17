@@ -42,6 +42,7 @@ describe('buildRecipientAtena', () => {
       address: ['東京都千代田区千代田1-1-1', 'あおぞらマンション 1203号室'],
       names: [{ familyName: '佐藤', givenName: '太郎' }],
       honorifics: ['様'],
+      organization: null,
     })
   })
 
@@ -96,6 +97,22 @@ describe('buildRecipientAtena', () => {
     expect(atena.honorifics).toEqual(['御中'])
   })
 
+  it('個人は所属を印刷する指定があれば所属を入れる', () => {
+    const person = contact({ organization: '株式会社ハガキ' })
+    expect(buildRecipientAtena(person, [], '', true).organization).toBe('株式会社ハガキ')
+    expect(buildRecipientAtena(person, [], '', false).organization).toBeNull()
+  })
+
+  it('法人として扱う場合は、所属を印刷する指定があっても所属を入れない', () => {
+    const atena = buildRecipientAtena(
+      contact({ isCompany: true, organization: '株式会社ハガキ' }),
+      [],
+      '',
+      true,
+    )
+    expect(atena.organization).toBeNull()
+  })
+
   it('個人名がなければ法人として扱う', () => {
     const atena = buildRecipientAtena(
       contact({ familyName: '', givenName: '', organization: 'ハガキ商会' }),
@@ -148,8 +165,22 @@ describe('appendRecipients', () => {
   it('末尾に追加し、読み込んだ順に id を振って印刷対象にする', () => {
     const result = appendRecipients([], [sato, suzuki])
     expect(result.recipients).toEqual([
-      { id: 0, contact: sato, checked: true, relatedNameIndexes: [], honorific: '様' },
-      { id: 1, contact: suzuki, checked: true, relatedNameIndexes: [], honorific: '様' },
+      {
+        id: 0,
+        contact: sato,
+        checked: true,
+        relatedNameIndexes: [],
+        honorific: '様',
+        printOrg: false,
+      },
+      {
+        id: 1,
+        contact: suzuki,
+        checked: true,
+        relatedNameIndexes: [],
+        honorific: '様',
+        printOrg: false,
+      },
     ])
     expect(result.added).toBe(2)
     expect(result.duplicated).toBe(0)
@@ -178,12 +209,33 @@ describe('appendRecipients', () => {
 
   it('既存の宛先のチェック状態は変えず、id は既存の最大値の次から振る', () => {
     const current = [
-      { id: 5, contact: sato, checked: false, relatedNameIndexes: [], honorific: '先生' },
+      {
+        id: 5,
+        contact: sato,
+        checked: false,
+        relatedNameIndexes: [],
+        honorific: '先生',
+        printOrg: false,
+      },
     ]
     const result = appendRecipients(current, [suzuki])
     expect(result.recipients).toEqual([
-      { id: 5, contact: sato, checked: false, relatedNameIndexes: [], honorific: '先生' },
-      { id: 6, contact: suzuki, checked: true, relatedNameIndexes: [], honorific: '様' },
+      {
+        id: 5,
+        contact: sato,
+        checked: false,
+        relatedNameIndexes: [],
+        honorific: '先生',
+        printOrg: false,
+      },
+      {
+        id: 6,
+        contact: suzuki,
+        checked: true,
+        relatedNameIndexes: [],
+        honorific: '様',
+        printOrg: false,
+      },
     ])
   })
 })

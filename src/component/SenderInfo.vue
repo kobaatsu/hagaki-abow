@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import { parseSender } from '@/composables/useSenderStorage'
 import { formatAddressFlat } from '@/lib/address'
-import { displayName } from '@/lib/name'
+import { displayName, isCompanyContact } from '@/lib/name'
 import { decodeVCardBytes } from '@/lib/vcard'
 
 import type { Contact } from '@/types/Contact'
@@ -14,6 +14,7 @@ const { sender } = defineProps<{ sender: Contact | null }>()
 
 const messages = defineModel<Message[]>('messages', { required: true })
 const printSender = defineModel<boolean>('printSender', { required: true })
+const printSenderOrg = defineModel<boolean>('printSenderOrg', { required: true })
 /** 差出人の vCard の元のテキスト。localStorage に保存される。null で削除 */
 const senderVCard = defineModel<string | null>('senderVCard', { required: true })
 const senderAddressIndex = defineModel<number>('senderAddressIndex', { required: true })
@@ -112,6 +113,15 @@ watch(senderFile, (value) => {
             :value="i"
           />
         </v-radio-group>
+        <div v-if="sender?.organization && !isCompanyContact(sender)">
+          <v-switch
+            :disabled="!printSender"
+            :label="`所属 &quot;${sender.organization}&quot; を印刷する`"
+            v-model="printSenderOrg"
+            color="primary"
+            size="small"
+          />
+        </div>
         <v-expansion-panels variant="accordion">
           <v-expansion-panel title="メールアドレス">
             <v-expansion-panel-text>

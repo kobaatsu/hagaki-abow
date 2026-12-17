@@ -97,6 +97,10 @@ const setHonorific = (id: number, honorific: string): void => {
   recipients.value = recipients.value.map((r) => (r.id === id ? { ...r, honorific } : r))
 }
 
+const setPrintOrg = (id: number, printOrg: boolean): void => {
+  recipients.value = recipients.value.map((r) => (r.id === id ? { ...r, printOrg } : r))
+}
+
 const toggleAllChecked = (checked: boolean): void => {
   recipients.value = recipients.value.map((r) => ({ ...r, checked }))
 }
@@ -183,6 +187,7 @@ const clearList = (): void => {
               @set-checked="setChecked"
               @set-related-name="setRelatedName"
               @set-honorific="setHonorific"
+              @set-print-org="setPrintOrg"
             />
           </v-list>
           <div class="mt-4 d-flex align-center justify-space-between">

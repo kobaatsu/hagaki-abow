@@ -12,9 +12,10 @@ const QR_GAP = 4
 
 const {
   element,
-  names = [],
   honorifics,
   isRecipient,
+  names = [],
+  organization,
   qrFrame,
 } = defineProps<{
   element?: TextElement
@@ -22,7 +23,8 @@ const {
   isRecipient?: boolean
   /** 1 要素が 1 行。姓が空の行は姓の欄を空けて名を揃える */
   names?: PersonName[]
-  /** 印刷する QR コードの枠。縦書きの差出人名はこの枠の手前で終わるよう高さを詰める */
+  organization?: string | null
+  /** 印刷する QR コードの枠。縦書きの差出人名はこの枠の手前で終わるよう上に移動する */
   qrFrame?: Frame
 }>()
 
@@ -31,8 +33,7 @@ const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
     if (!isRecipient && qrFrame && element.direction !== 'horizontal') {
-      const height = Math.min(element.frame.height, qrFrame.top - QR_GAP - element.frame.top)
-      base.height = mm(Math.max(0, height))
+      base.top = mm(qrFrame.top - QR_GAP - element.frame.height)
     }
     return base
   }
@@ -63,6 +64,7 @@ const honorificLength = computed(() =>
     class="names"
     :style="[baseStyle, positionStyle]"
   >
+    <div v-if="organization" class="organization-line">{{ organization }}</div>
     <div v-for="(name, i) in names" :key="i" class="name-line">
       <span v-if="familyNameMax > 0" class="name-slot family-name">{{
         jaconv.toZen(name.familyName)
@@ -82,6 +84,11 @@ const honorificLength = computed(() =>
   flex-direction: column;
   justify-content: center;
   line-height: 1.2;
+}
+
+.organization-line {
+  font-size: 0.8em;
+  text-align: left;
 }
 
 .name-line {

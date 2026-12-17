@@ -36,6 +36,7 @@ export const buildRecipientAtena = (
   contact: Contact,
   relatedNameIndexes: number[] = [],
   honorific = '',
+  printOrg = false,
 ): RecipientAtena => {
   const index = preferredAddressIndex(contact)
   const zip = pickZip(contact, index)
@@ -43,18 +44,21 @@ export const buildRecipientAtena = (
   const own = resolveHonorific(contact, honorific)
   if (isCompanyContact(contact)) {
     return {
-      zip,
       address,
-      names: [{ familyName: contact.organization, givenName: '' }],
       honorifics: [own],
+      names: [{ familyName: contact.organization, givenName: '' }],
+      // 法人は所属を印刷しない
+      organization: null,
+      zip,
     }
   }
   const names = generateNames(contact, relatedNameIndexes)
   return {
-    zip,
     address,
-    names,
     honorifics: names.map((_, i) => (i === 0 ? own : PERSON_HONORIFIC)),
+    names,
+    organization: printOrg ? contact.organization : null,
+    zip,
   }
 }
 
@@ -107,6 +111,7 @@ export const appendRecipients = (current: RecipientEntry[], contacts: Contact[])
       checked: true,
       relatedNameIndexes: [],
       honorific: defaultHonorific(contact),
+      printOrg: false,
     })
     nextId += 1
   }

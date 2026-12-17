@@ -14,14 +14,18 @@ export interface RecipientEntry {
   relatedNameIndexes: number[]
   /** 本人の行に付ける敬称。読み込んだときは defaultHonorific の値 */
   honorific: string
+  /** 所属を印刷するか */
+  printOrg: boolean
 }
 
 /** はがきに流し込む宛先のデータ */
 export interface RecipientAtena {
-  zip: string
   /** 1 行目が都道府県〜番地、2 行目以降が建物名など */
   address: string[]
-  names: PersonName[]
   /** 行ごとの敬称 (様・御中など)。names と同じ並び */
   honorifics: string[]
+  names: PersonName[]
+  /** 印刷する所属。印刷しないときは null */
+  organization: string | null
+  zip: string
 }

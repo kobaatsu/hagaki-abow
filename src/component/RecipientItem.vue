@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { displayName } from '@/lib/name'
+import { displayName, isCompanyContact } from '@/lib/name'
 import { defaultHonorific, resolveHonorific } from '@/lib/recipient'
 
 import type { RecipientEntry } from '@/types/Recipient'
@@ -16,6 +16,8 @@ const emit = defineEmits<{
   setRelatedName: [id: number, index: number, checked: boolean]
   /** 本人の行に付ける敬称を変えた */
   setHonorific: [id: number, honorific: string]
+  /** 所属を印刷するかを変えた */
+  setPrintOrg: [id: number, checked: boolean]
 }>()
 
 const menu = ref(false)
@@ -30,20 +32,25 @@ const title = computed(() => {
     : `${name.value} [${honorific}]`
 })
 
-/** 選んだ連名。印字 (generateNames) と同じく、アドレスブックの並び順で空のものは除く */
-const relatedNames = computed(() =>
-  recipient.contact.relatedNames
+/** 所属および選んだ連名 */
+const subtitle = computed(() => {
+  const orgName =
+    recipient.printOrg && recipient.contact.organization
+      ? '<' + recipient.contact.organization + '>'
+      : ''
+  const relatedNames = recipient.contact.relatedNames
     .filter((member, i) => recipient.relatedNameIndexes.includes(i) && member.value.trim() !== '')
     .map((member) => member.value)
-    .join(' / '),
-)
+    .join(' / ')
+  return [orgName, relatedNames].filter((v) => v).join(' ')
+})
 </script>
 
 <template>
   <v-list-item
     :active="recipient.id === currentId"
     :title="title"
-    :subtitle="relatedNames || undefined"
+    :subtitle="subtitle || undefined"
     color="primary"
     @click="currentId = recipient.id"
   >
@@ -74,6 +81,15 @@ const relatedNames = computed(() =>
             >
               <v-tooltip activator="parent" location="bottom"> 敬称は最初の宛名のみ適用 </v-tooltip>
             </v-text-field>
+            <div v-if="!isCompanyContact(recipient.contact) && recipient.contact.organization">
+              <v-switch
+                :label="`所属 &quot;${recipient.contact.organization}&quot; を印刷する`"
+                :model-value="recipient.printOrg"
+                color="primary"
+                size="small"
+                @update:model-value="emit('setPrintOrg', recipient.id, $event === true)"
+              />
+            </div>
           </v-card-text>
           <v-list v-if="recipient.contact.relatedNames.length">
             <v-list-item

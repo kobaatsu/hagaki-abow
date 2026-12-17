@@ -69,31 +69,54 @@ describe('Names', () => {
     expect(slotsOf(wrapper)).toEqual([['family']])
   })
 
-  describe('QR コードを印刷するときの差出人名の高さ', () => {
+  describe('QR コードを印刷するときの差出人名の位置', () => {
     const font = { fontFamily: ['serif'], size: 12, color: '#000000' }
     const element = (direction?: TextElement['direction']): TextElement => ({
       font,
       direction,
-      frame: { left: 6, top: 68, width: 15, height: 68 },
+      frame: { left: 6, top: 100, width: 15, height: 35 },
     })
     const qrFrame: Frame = { left: 6, top: 115, width: 15, height: 20 }
-    const heightOf = (props: Record<string, unknown>): string =>
-      (mount(Names, { props }).element as HTMLElement).style.height
+    const styleOf = (props: Record<string, unknown>): CSSStyleDeclaration =>
+      (mount(Names, { props }).element as HTMLElement).style
 
-    it('縦書きなら QR の枠の 4mm 手前で終わる高さに詰める', () => {
-      expect(heightOf({ element: element(), qrFrame })).toBe('43mm')
+    it('縦書きなら QR の枠の 4mm 手前で終わるよう、高さを保ったまま上に移動する', () => {
+      const style = styleOf({ element: element(), qrFrame })
+      expect(style.top).toBe('76mm')
+      expect(style.height).toBe('35mm')
     })
 
-    it('QR を印刷しなければ枠の高さのまま', () => {
-      expect(heightOf({ element: element() })).toBe('68mm')
+    it('QR を印刷しなければ枠の位置のまま', () => {
+      expect(styleOf({ element: element() }).top).toBe('100mm')
     })
 
-    it('横書きなら高さを変えない', () => {
-      expect(heightOf({ element: element('horizontal'), qrFrame })).toBe('68mm')
+    it('横書きなら位置を変えない', () => {
+      expect(styleOf({ element: element('horizontal'), qrFrame }).top).toBe('100mm')
     })
 
     it('宛名には適用しない', () => {
-      expect(heightOf({ element: element(), qrFrame, isRecipient: true })).toBe('68mm')
+      expect(styleOf({ element: element(), qrFrame, isRecipient: true }).top).toBe('100mm')
+    })
+  })
+
+  describe('所属', () => {
+    it('所属があれば名前の前に 1 行で出す', () => {
+      const wrapper = mount(Names, {
+        props: {
+          names: [{ familyName: '佐藤', givenName: '太郎' }],
+          organization: '株式会社ハガキ',
+        },
+      })
+      const lines = wrapper.findAll('.names > div')
+      expect(lines.map((l) => l.classes()[0])).toEqual(['organization-line', 'name-line'])
+      expect(lines[0]?.text()).toBe('株式会社ハガキ')
+    })
+
+    it('所属が null なら所属の行を出さない', () => {
+      const wrapper = mount(Names, {
+        props: { names: [{ familyName: '佐藤', givenName: '太郎' }], organization: null },
+      })
+      expect(wrapper.find('.organization-line').exists()).toBe(false)
     })
   })
 })

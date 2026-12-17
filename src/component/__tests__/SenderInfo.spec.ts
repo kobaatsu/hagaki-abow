@@ -29,6 +29,7 @@ const mountSenderInfo = (props: { sender: Contact | null; senderVCard: string | 
       ...props,
       messages: [],
       printSender: true,
+      printSenderOrg: false,
       senderAddressIndex: 0,
       senderRelatedIndexes: [],
       senderEmailIndex: 0,

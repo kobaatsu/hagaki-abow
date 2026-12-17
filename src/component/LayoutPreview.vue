@@ -22,6 +22,7 @@ const { template, printSender } = defineProps<{
   senderAddress?: string[]
   senderEmail?: string
   senderNames?: PersonName[]
+  senderOrg?: string
   senderZip?: string
   printQr?: boolean
   template?: TemplateEntry
@@ -32,7 +33,9 @@ const mode = 'mode-preview'
 
 // 【開発用】印刷範囲の表示制御
 const isVisible = ref(false)
-const isAreaVisible = computed(() => (isVisible.value ? 'is-visible' : 'is-hidden'))
+const isPrintAreaVisible = computed(() =>
+  isVisible.value ? 'is-print-area-visible' : 'is-print-area-hidden',
+)
 
 const sheetStyles = computed(() => {
   // 仮ズーム
@@ -46,7 +49,7 @@ const sheetStyles = computed(() => {
 </script>
 
 <template>
-  <div class="preview h-100">
+  <div :class="isPrintAreaVisible" class="preview h-100">
     <div
       id="sheet"
       class="sheet position-relative"
@@ -67,15 +70,14 @@ const sheetStyles = computed(() => {
           :address="recipient.address"
           :element="template.elements.recipientAddress"
           class="print-area"
-          :class="isAreaVisible"
         />
         <preview-element-names
           :element="template.elements.recipientName"
           :honorifics="recipient.honorifics"
           :is-recipient="true"
           :names="recipient.names"
+          :organization="recipient.organization"
           class="print-area"
-          :class="isAreaVisible"
         />
       </template>
       <template v-if="printSender">
@@ -83,20 +85,20 @@ const sheetStyles = computed(() => {
           :address="senderAddress"
           :element="template.elements.senderAddress"
           class="print-area"
-          :class="isAreaVisible"
         />
         <preview-element-names
           :element="template.elements.senderName"
           :is-recipient="false"
           :names="senderNames"
+          :organization="senderOrg"
           :qr-frame="printQr ? template.elements.senderMailAddress.frame : undefined"
           class="print-area"
-          :class="isAreaVisible"
         />
         <preview-element-qrcode
           v-if="printQr"
           :element="template.elements.senderMailAddress"
           :mail="senderEmail"
+          class="print-area"
         />
       </template>
       <preview-element-sender-zip
@@ -144,7 +146,9 @@ const sheetStyles = computed(() => {
 }
 
 /* 【開発用】印刷範囲をチェックする際に使用 */
-.print-area.is-visible {
-  outline: 1px solid red;
+.is-print-area-visible {
+  .print-area {
+    outline: 1px solid red;
+  }
 }
 </style>
