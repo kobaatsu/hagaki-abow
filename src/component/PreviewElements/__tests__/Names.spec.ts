@@ -165,6 +165,17 @@ describe('Names', () => {
       )
     })
 
+    it('名前を縮めたときは、縮めた後の名前の 0.8 倍を所属の文字サイズにする', () => {
+      // 名前: 4 + 4 + 間隔 0.5 = 8.5em → 11.6pt。所属: 11.6 × 0.8 ≒ 9.3pt
+      const props = {
+        element: element(),
+        names: [{ familyName: '勅使河原', givenName: 'さくら子' }],
+        organization: '株式会社ハガキ',
+      }
+      expect(fontSizeOf(props)).toBe('11.6pt')
+      expect(organizationFontSizeOf(props)).toBe('9.3pt')
+    })
+
     it('所属が枠に収まらなければさらに縮める', () => {
       // 13 文字 → 99.2pt / 13 ≒ 7.6pt
       expect(

@@ -77,21 +77,22 @@ const nameLineEms = computed(() => {
   return slots.reduce((sum, v) => sum + v, 0) + SLOT_GAP * (slots.length - 1)
 })
 
-/** 所属の文字サイズ。名前より一回り小さくし、1 行が枠に収まらなければさらに縮める */
+/** 名前の文字サイズ (pt)。1 行が枠に収まらなければ縮める */
+const nameFontSize = computed(() =>
+  element?.font ? fitFontSize(element.font.size, lineLength.value, nameLineEms.value) : undefined,
+)
+
+/** 所属の文字サイズ。縮めた後の名前より一回り小さくし、1 行が枠に収まらなければさらに縮める */
 const organizationFontSize = computed(() => {
-  if (!element?.font || !organization) return `${ORGANIZATION_SCALE}em`
+  if (nameFontSize.value === undefined || !organization) return `${ORGANIZATION_SCALE}em`
   // 0.1pt 単位に丸め、浮動小数の誤差 (12 * 0.8 = 9.600000000000001) を残さない
-  const size = Math.round(element.font.size * ORGANIZATION_SCALE * 10) / 10
+  const size = Math.round(nameFontSize.value * ORGANIZATION_SCALE * 10) / 10
   return pt(fitFontSize(size, lineLength.value, Array.from(organization).length))
 })
 
-/** 名前の文字サイズは、1 行が枠に収まらなければ縮める */
 const baseStyle = computed(() => {
-  if (!element?.font) return {}
-  return {
-    ...fontToStyle(element.font),
-    fontSize: pt(fitFontSize(element.font.size, lineLength.value, nameLineEms.value)),
-  }
+  if (!element?.font || nameFontSize.value === undefined) return {}
+  return { ...fontToStyle(element.font), fontSize: pt(nameFontSize.value) }
 })
 </script>
 
