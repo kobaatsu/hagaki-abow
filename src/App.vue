@@ -29,6 +29,8 @@ const defaultTemplate = templates[0]
 const selectedTemplate = ref<TemplateEntry | undefined>(defaultTemplate)
 
 const printSender = ref(false)
+const printSenderOrg = ref(false)
+
 const {
   senderVCard,
   sender,
@@ -59,6 +61,7 @@ watch(
   (contact) => {
     senderAddressIndex.value = preferredAddressIndex(contact)
     senderEmailIndex.value = 0
+    printSenderOrg.value = false
     senderRelatedIndexes.value = []
     if (!contact?.emails.length) showQr.value = false
   },
@@ -68,8 +71,11 @@ watch(
 const senderAddress = computed(() => formatAddressLines(sender.value, senderAddressIndex.value))
 const senderEmail = computed(() => sender.value?.emails[senderEmailIndex.value]?.value ?? '')
 const senderNames = computed(() => generateNames(sender.value, senderRelatedIndexes.value))
+const senderOrg = computed(() =>
+  printSenderOrg.value && sender.value?.organization ? sender.value.organization : '',
+)
 const senderZip = computed(() => pickZip(sender.value, senderAddressIndex.value))
-/** QR コードを実際に印刷するか。メールアドレスがなければ印刷しない (名前の枠も縮めない) */
+/** QR コードを実際に印刷するか。メールアドレスがなければ印刷しない */
 const printQr = computed(() => showQr.value && senderEmail.value !== '')
 
 const {
@@ -85,6 +91,7 @@ const recipientAtena = computed(() =>
         currentRecipient.value.contact,
         currentRecipient.value.relatedNameIndexes,
         currentRecipient.value.honorific,
+        currentRecipient.value.printOrg,
       )
     : null,
 )
@@ -121,13 +128,14 @@ const loadRecipientsError = (text: string): void => {
           </nav>
           <div class="flex-fill">
             <layout-preview
+              :print-qr="printQr"
               :print-sender="printSender"
+              :recipient="recipientAtena"
               :sender-address="senderAddress"
               :sender-email="senderEmail"
               :sender-names="senderNames"
+              :sender-org="senderOrg"
               :sender-zip="senderZip"
-              :print-qr="printQr"
-              :recipient="recipientAtena"
               :template="selectedTemplate"
             />
           </div>
@@ -140,6 +148,7 @@ const loadRecipientsError = (text: string): void => {
             :sender="sender"
             v-model:messages="messages"
             v-model:printSender="printSender"
+            v-model:printSenderOrg="printSenderOrg"
             v-model:senderAddressIndex="senderAddressIndex"
             v-model:senderEmailIndex="senderEmailIndex"
             v-model:senderRelatedIndexes="senderRelatedIndexes"

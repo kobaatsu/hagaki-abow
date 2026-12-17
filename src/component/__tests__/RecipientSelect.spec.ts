@@ -22,8 +22,22 @@ const contact = (familyName: string): Contact => ({
 })
 
 const entries: RecipientEntry[] = [
-  { id: 0, contact: contact('佐藤'), checked: true, relatedNameIndexes: [], honorific: '様' },
-  { id: 1, contact: contact('鈴木'), checked: false, relatedNameIndexes: [], honorific: '様' },
+  {
+    id: 0,
+    contact: contact('佐藤'),
+    checked: true,
+    relatedNameIndexes: [],
+    honorific: '様',
+    printOrg: false,
+  },
+  {
+    id: 1,
+    contact: contact('鈴木'),
+    checked: false,
+    relatedNameIndexes: [],
+    honorific: '様',
+    printOrg: false,
+  },
 ]
 
 /** 関連名 (連名の候補) を持つ宛先 */
@@ -40,6 +54,7 @@ const familyEntries = (relatedNameIndexes: number[]): RecipientEntry[] => [
     checked: true,
     relatedNameIndexes,
     honorific: '様',
+    printOrg: false,
   },
   entries[1]!,
 ]

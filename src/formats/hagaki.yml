@@ -114,20 +114,20 @@ elements:
       size: 10
       color: '#000000'
     frame:
-      height: 68
+      height: 65
       width: 15
       left: 22
-      top: 68
+      top: 70
   senderName:
     font:
       fontFamily: *font-mincho
       size: 12
       color: '#000000'
     frame:
-      height: 68
+      height: 35
       width: 15
       left: 6
-      top: 68
+      top: 100
   senderZip:
     font:
       fontFamily: *font-gothic

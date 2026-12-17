@@ -69,31 +69,118 @@ describe('Names', () => {
     expect(slotsOf(wrapper)).toEqual([['family']])
   })
 
-  describe('QR コードを印刷するときの差出人名の高さ', () => {
+  describe('QR コードを印刷するときの差出人名の位置', () => {
     const font = { fontFamily: ['serif'], size: 12, color: '#000000' }
     const element = (direction?: TextElement['direction']): TextElement => ({
       font,
       direction,
-      frame: { left: 6, top: 68, width: 15, height: 68 },
+      frame: { left: 6, top: 100, width: 15, height: 35 },
     })
     const qrFrame: Frame = { left: 6, top: 115, width: 15, height: 20 }
-    const heightOf = (props: Record<string, unknown>): string =>
-      (mount(Names, { props }).element as HTMLElement).style.height
+    const styleOf = (props: Record<string, unknown>): CSSStyleDeclaration =>
+      (mount(Names, { props }).element as HTMLElement).style
 
-    it('縦書きなら QR の枠の 4mm 手前で終わる高さに詰める', () => {
-      expect(heightOf({ element: element(), qrFrame })).toBe('43mm')
+    it('縦書きなら QR の枠の 4mm 手前で終わるよう、高さを保ったまま上に移動する', () => {
+      const style = styleOf({ element: element(), qrFrame })
+      expect(style.top).toBe('76mm')
+      expect(style.height).toBe('35mm')
     })
 
-    it('QR を印刷しなければ枠の高さのまま', () => {
-      expect(heightOf({ element: element() })).toBe('68mm')
+    it('QR を印刷しなければ枠の位置のまま', () => {
+      expect(styleOf({ element: element() }).top).toBe('100mm')
     })
 
-    it('横書きなら高さを変えない', () => {
-      expect(heightOf({ element: element('horizontal'), qrFrame })).toBe('68mm')
+    it('横書きなら位置を変えない', () => {
+      expect(styleOf({ element: element('horizontal'), qrFrame }).top).toBe('100mm')
     })
 
     it('宛名には適用しない', () => {
-      expect(heightOf({ element: element(), qrFrame, isRecipient: true })).toBe('68mm')
+      expect(styleOf({ element: element(), qrFrame, isRecipient: true }).top).toBe('100mm')
+    })
+  })
+
+  describe('所属', () => {
+    it('所属があれば名前の前に 1 行で出す', () => {
+      const wrapper = mount(Names, {
+        props: {
+          names: [{ familyName: '佐藤', givenName: '太郎' }],
+          organization: '株式会社ハガキ',
+        },
+      })
+      const lines = wrapper.findAll('.names > div')
+      expect(lines.map((l) => l.classes()[0])).toEqual(['organization-line', 'name-line'])
+      expect(lines[0]?.text()).toBe('株式会社ハガキ')
+    })
+
+    it('所属が null なら所属の行を出さない', () => {
+      const wrapper = mount(Names, {
+        props: { names: [{ familyName: '佐藤', givenName: '太郎' }], organization: null },
+      })
+      expect(wrapper.find('.organization-line').exists()).toBe(false)
+    })
+  })
+
+  describe('枠に収まる文字サイズ', () => {
+    const font = { fontFamily: ['serif'], size: 12, color: '#000000' }
+    // 縦書きは高さ、横書きは幅の 35mm (≒ 99.2pt) が 1 行の長さ
+    const element = (direction?: TextElement['direction']): TextElement => ({
+      font,
+      direction,
+      frame:
+        direction === 'horizontal'
+          ? { left: 60, top: 118, width: 35, height: 18 }
+          : { left: 6, top: 100, width: 15, height: 35 },
+    })
+    const fontSizeOf = (props: Record<string, unknown>): string =>
+      (mount(Names, { props }).element as HTMLElement).style.fontSize
+    const organizationFontSizeOf = (props: Record<string, unknown>): string =>
+      (mount(Names, { props }).find('.organization-line').element as HTMLElement).style.fontSize
+
+    it('名前が枠に収まるならテンプレートの文字サイズのまま', () => {
+      // 2 + 2 + 間隔 0.5 = 4.5em
+      const names = [{ familyName: '佐藤', givenName: '太郎' }]
+      expect(fontSizeOf({ element: element(), names })).toBe('12pt')
+    })
+
+    it('縦書きで名前が枠の高さに収まらなければ縮める', () => {
+      // 4 + 4 + 間隔 0.5 = 8.5em → 99.2pt / 8.5 ≒ 11.6pt
+      const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
+      expect(fontSizeOf({ element: element(), names })).toBe('11.6pt')
+    })
+
+    it('横書きで名前が枠の幅に収まらなければ縮める', () => {
+      const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
+      expect(fontSizeOf({ element: element('horizontal'), names })).toBe('11.6pt')
+    })
+
+    it('敬称の欄も長さに含める', () => {
+      // 4 + 4 + 1 + 間隔 0.5 × 2 = 10em → 99.2pt / 10 ≒ 9.9pt
+      const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
+      expect(fontSizeOf({ element: element(), names, honorifics: ['様'] })).toBe('9.9pt')
+    })
+
+    it('所属は名前の 0.8 倍の文字サイズにする', () => {
+      expect(organizationFontSizeOf({ element: element(), organization: '株式会社ハガキ' })).toBe(
+        '9.6pt',
+      )
+    })
+
+    it('名前を縮めたときは、縮めた後の名前の 0.8 倍を所属の文字サイズにする', () => {
+      // 名前: 4 + 4 + 間隔 0.5 = 8.5em → 11.6pt。所属: 11.6 × 0.8 ≒ 9.3pt
+      const props = {
+        element: element(),
+        names: [{ familyName: '勅使河原', givenName: 'さくら子' }],
+        organization: '株式会社ハガキ',
+      }
+      expect(fontSizeOf(props)).toBe('11.6pt')
+      expect(organizationFontSizeOf(props)).toBe('9.3pt')
+    })
+
+    it('所属が枠に収まらなければさらに縮める', () => {
+      // 13 文字 → 99.2pt / 13 ≒ 7.6pt
+      expect(
+        organizationFontSizeOf({ element: element(), organization: '株式会社あおぞらシステムズ' }),
+      ).toBe('7.6pt')
     })
   })
 })

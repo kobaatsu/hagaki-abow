@@ -29,6 +29,6 @@ elements:
     direction: horizontal
     frame:
       height: 18
-      width: 73
-      left: 22
+      width: 35
+      left: 60
       top: 118

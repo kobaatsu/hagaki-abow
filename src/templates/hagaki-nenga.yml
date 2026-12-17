@@ -34,8 +34,8 @@ elements:
       top: 60
   senderName:
     frame:
-      height: 60
-      top: 60
+      height: 35
+      top: 85
   senderMailAddress:
     frame:
-      top: 102
+      top: 100
