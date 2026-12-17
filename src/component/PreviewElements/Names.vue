@@ -2,13 +2,17 @@
 import jaconv from 'jaconv'
 import { computed } from 'vue'
 
-import { fontToStyle, frameToStyle, mm } from '@/lib/style'
+import { fitFontSize, fontToStyle, frameToStyle, mm, pt } from '@/lib/style'
 
 import type { PersonName } from '@/types/Name'
 import type { Frame, TextElement } from '@/types/Templates'
 
 /** QR コードとの間に空ける余白 (mm) */
 const QR_GAP = 4
+/** 所属の文字サイズ。名前の文字サイズに対する倍率 */
+const ORGANIZATION_SCALE = 0.8
+/** 名前の欄どうしの間隔 (em)。.name-slot の margin と合わせる */
+const SLOT_GAP = 0.5
 
 const {
   element,
@@ -28,7 +32,6 @@ const {
   qrFrame?: Frame
 }>()
 
-const baseStyle = computed(() => (element?.font ? fontToStyle(element.font) : {}))
 const positionStyle = computed(() => {
   if (element?.frame) {
     const base = frameToStyle(element.frame)
@@ -56,6 +59,40 @@ const nameLength = computed(() => `${givenNameMax.value}em`)
 const honorificLength = computed(() =>
   honorificMax.value > 0 ? `${honorificMax.value}em` : undefined,
 )
+
+/** 枠の行方向の長さ (mm)。縦書きなら高さ、横書きなら幅 */
+const lineLength = computed(() => {
+  if (!element?.frame) return 0
+  return element.direction === 'horizontal' ? element.frame.width : element.frame.height
+})
+
+/** 名前の 1 行に必要な長さ (em)。テンプレートと同じく、出す欄の幅と欄どうしの間隔を足す */
+const nameLineEms = computed(() => {
+  const slots = [
+    ...(familyNameMax.value > 0 ? [familyNameMax.value] : []),
+    ...(givenNameMax.value > 0 ? [givenNameMax.value] : []),
+    ...(honorifics?.length ? [honorificMax.value] : []),
+  ]
+  if (slots.length === 0) return 0
+  return slots.reduce((sum, v) => sum + v, 0) + SLOT_GAP * (slots.length - 1)
+})
+
+/** 所属の文字サイズ。名前より一回り小さくし、1 行が枠に収まらなければさらに縮める */
+const organizationFontSize = computed(() => {
+  if (!element?.font || !organization) return `${ORGANIZATION_SCALE}em`
+  // 0.1pt 単位に丸め、浮動小数の誤差 (12 * 0.8 = 9.600000000000001) を残さない
+  const size = Math.round(element.font.size * ORGANIZATION_SCALE * 10) / 10
+  return pt(fitFontSize(size, lineLength.value, Array.from(organization).length))
+})
+
+/** 名前の文字サイズは、1 行が枠に収まらなければ縮める */
+const baseStyle = computed(() => {
+  if (!element?.font) return {}
+  return {
+    ...fontToStyle(element.font),
+    fontSize: pt(fitFontSize(element.font.size, lineLength.value, nameLineEms.value)),
+  }
+})
 </script>
 
 <template>
@@ -64,7 +101,9 @@ const honorificLength = computed(() =>
     class="names"
     :style="[baseStyle, positionStyle]"
   >
-    <div v-if="organization" class="organization-line">{{ organization }}</div>
+    <div v-if="organization" class="organization-line" :style="{ fontSize: organizationFontSize }">
+      {{ organization }}
+    </div>
     <div v-for="(name, i) in names" :key="i" class="name-line">
       <span v-if="familyNameMax > 0" class="name-slot family-name">{{
         jaconv.toZen(name.familyName)
@@ -87,12 +126,13 @@ const honorificLength = computed(() =>
 }
 
 .organization-line {
-  font-size: 0.8em;
   text-align: left;
+  white-space: nowrap;
 }
 
 .name-line {
   text-align: v-bind(lineAlign);
+  white-space: nowrap;
 }
 
 .name-slot {
