@@ -36,5 +36,7 @@ vp run deploy:demo   # ビルドしてからデプロイする
 
 ```sh
 printf 'BASIC_AUTH_USER=demo\nBASIC_AUTH_PASS=demo\n' > .dev.vars
-vp run build && pnpm exec wrangler dev
+vp run build && pnpm exec wrangler dev --local-protocol https
 ```
+
+Worker は HTTP のアクセスを HTTPS に転送するため、`--local-protocol https` を付けて HTTPS で起動します（既定の HTTP では、認証画面の前に転送されて表示できません）。証明書は自己署名なので、ブラウザで `https://localhost:8787` を開くと警告が出ます。
