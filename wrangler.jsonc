@@ -1,0 +1,17 @@
+// デモ用の Worker の設定。デプロイは `vp run deploy:demo`
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hagaki-abow-demo",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 静的ファイルも含め、すべてのリクエストで先に Worker（Basic 認証）を通す
+    "run_worker_first": true,
+  },
+  // デモは workers.dev のサブドメインで公開する
+  "workers_dev": true,
+  // バージョンごとのプレビュー URL は使わないので作らない（公開される URL を1つに絞る）
+  "preview_urls": false,
+}
