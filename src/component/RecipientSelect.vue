@@ -191,7 +191,7 @@ const clearList = (): void => {
             />
           </v-list>
           <div class="mt-4 d-flex align-center justify-space-between">
-            <span>{{ checkedCount }} / {{ recipients.length }} 件を印刷</span>
+            <span>チェック: {{ checkedCount }} / {{ recipients.length }} 件</span>
             <v-btn
               color="error"
               prepend-icon="mdi-delete-outline"

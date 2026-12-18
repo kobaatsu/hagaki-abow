@@ -26,7 +26,7 @@ const digits = computed(() => toZipDigits(printSender && zip ? zip : ''))
 </script>
 
 <template>
-  <div id="senderZip" class="sender-zip" :style="baseStyle">
+  <div class="sender-zip" :style="baseStyle">
     <div class="digit digit-0_2" :style="digitStyles[0]">
       <span v-for="(d, i) in digits.slice(0, 3)" :key="i">{{ d }}</span>
     </div>

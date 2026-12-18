@@ -199,7 +199,7 @@ describe('RecipientSelect', () => {
 
   it('一覧と印刷する件数を表示する', () => {
     const wrapper = mountRecipientSelect(entries)
-    expect(wrapper.text()).toContain('1 / 2 件を印刷')
+    expect(wrapper.text()).toContain('チェック: 1 / 2 件')
     expect(wrapper.text()).toContain('佐藤 太郎')
     expect(wrapper.text()).toContain('鈴木 太郎')
   })

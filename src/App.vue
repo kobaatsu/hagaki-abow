@@ -2,20 +2,26 @@
 import { computed, ref, watch } from 'vue'
 
 import LayoutPreview from '@/component/LayoutPreview.vue'
+import PrintArea from '@/component/PrintArea.vue'
+import PrintConfirmDialog from '@/component/PrintConfirmDialog.vue'
 import PrintOut from '@/component/PrintOut.vue'
 import RecipientSelect from '@/component/RecipientSelect.vue'
 import SenderInfo from '@/component/SenderInfo.vue'
 import TemplateSelect from '@/component/TemplateSelect.vue'
+import { usePrintFlow } from '@/composables/usePrintFlow'
+import { usePrintOffset } from '@/composables/usePrintOffset'
 import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
 import { generateNames } from '@/lib/name'
-import { buildRecipientAtena, loadResultMessage } from '@/lib/recipient'
+import { currentPrintJob } from '@/lib/printing'
+import { entryToAtena, loadResultMessage } from '@/lib/recipient'
 import { templates } from '@/templates/index.ts'
 
 import type { TemplateEntry } from '@/templates/index.ts'
 import type { Contact } from '@/types/Contact'
 import type { Message } from '@/types/Message'
+import type { PrintJob, SenderPrintData } from '@/types/Print'
 
 const messages = ref<Message[]>([])
 const pushMessage = (msg: Message): void => {
@@ -77,6 +83,15 @@ const senderOrg = computed(() =>
 const senderZip = computed(() => pickZip(sender.value, senderAddressIndex.value))
 /** QR コードを実際に印刷するか。メールアドレスがなければ印刷しない */
 const printQr = computed(() => showQr.value && senderEmail.value !== '')
+const senderPrintData = computed<SenderPrintData>(() => ({
+  printSender: printSender.value,
+  address: senderAddress.value,
+  email: senderEmail.value,
+  names: senderNames.value,
+  organization: senderOrg.value,
+  zip: senderZip.value,
+  printQr: printQr.value,
+}))
 
 const {
   recipients,
@@ -86,14 +101,7 @@ const {
   clear: clearRecipients,
 } = useRecipients()
 const recipientAtena = computed(() =>
-  currentRecipient.value
-    ? buildRecipientAtena(
-        currentRecipient.value.contact,
-        currentRecipient.value.relatedNameIndexes,
-        currentRecipient.value.honorific,
-        currentRecipient.value.printOrg,
-      )
-    : null,
+  currentRecipient.value ? entryToAtena(currentRecipient.value) : null,
 )
 const loadRecipients = (contacts: Contact[], rejectedCount: number): void => {
   const { added, duplicated } = addRecipients(contacts)
@@ -101,6 +109,43 @@ const loadRecipients = (contacts: Contact[], rejectedCount: number): void => {
 }
 const loadRecipientsError = (text: string): void => {
   pushMessage({ type: 'error', text })
+}
+
+const { offset: printOffset } = usePrintOffset(() => {
+  pushMessage({ type: 'warning', text: '印刷位置の調整をこのブラウザに保存できませんでした' })
+})
+/** 位置合わせ用に、用紙に印刷済みの要素 (切手・郵便番号の枠など) も印刷するか */
+const printGuides = ref(false)
+
+/** 表示中の 1 枚。テンプレートがなければ印刷しない */
+const currentJob = (): PrintJob | null =>
+  selectedTemplate.value
+    ? currentPrintJob(recipientAtena.value, printSender.value && sender.value !== null)
+    : null
+const checkedRecipients = computed(() => recipients.value.filter((r) => r.checked))
+
+const { pendingJob, printingJob, isConfirming, requestPrint, confirmPrint } = usePrintFlow(
+  currentJob,
+  () => {
+    pushMessage({
+      type: 'warning',
+      text: '印刷する宛先がありません。宛先の vCard を読み込んでください',
+    })
+  },
+)
+const printCurrent = (): void => {
+  const job = currentJob()
+  if (job) requestPrint(job)
+}
+const printChecked = (): void => {
+  if (!selectedTemplate.value) return
+  requestPrint({
+    label: 'チェックした宛先',
+    sheets: checkedRecipients.value.map(entryToAtena),
+  })
+}
+const onConfirmPrint = (): void => {
+  void confirmPrint()
 }
 </script>
 
@@ -128,14 +173,8 @@ const loadRecipientsError = (text: string): void => {
           </nav>
           <div class="flex-fill">
             <layout-preview
-              :print-qr="printQr"
-              :print-sender="printSender"
               :recipient="recipientAtena"
-              :sender-address="senderAddress"
-              :sender-email="senderEmail"
-              :sender-names="senderNames"
-              :sender-org="senderOrg"
-              :sender-zip="senderZip"
+              :sender="senderPrintData"
               :template="selectedTemplate"
             />
           </div>
@@ -143,7 +182,14 @@ const loadRecipientsError = (text: string): void => {
       </v-col>
       <v-col :cols="4" class="side-col">
         <aside class="side d-flex flex-column ga-4">
-          <print-out />
+          <print-out
+            v-model:offset="printOffset"
+            v-model:show-guides="printGuides"
+            :can-print-current="currentJob() !== null"
+            :checked-count="selectedTemplate ? checkedRecipients.length : 0"
+            @print-checked="printChecked"
+            @print-current="printCurrent"
+          />
           <sender-info
             :sender="sender"
             v-model:messages="messages"
@@ -167,6 +213,23 @@ const loadRecipientsError = (text: string): void => {
       </v-col>
     </v-row>
   </div>
+  <print-confirm-dialog
+    v-if="selectedTemplate"
+    v-model="isConfirming"
+    :height-mm="selectedTemplate.layout.height"
+    :job="pendingJob"
+    :offset="printOffset"
+    :show-guides="printGuides"
+    :width-mm="selectedTemplate.layout.width"
+    @confirm="onConfirmPrint"
+  />
+  <print-area
+    :job="printingJob"
+    :offset="printOffset"
+    :sender="senderPrintData"
+    :show-guides="printGuides"
+    :template="selectedTemplate"
+  />
 </template>
 
 <style scoped>
