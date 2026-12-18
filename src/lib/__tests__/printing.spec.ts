@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 
 import {
+  currentPrintJob,
   describeOffset,
   isPrintShortcut,
   normalizeOffsetValue,
@@ -8,6 +9,8 @@ import {
   printChecklist,
   toPrintOffset,
 } from '../printing'
+
+import type { RecipientAtena } from '@/types/Recipient'
 
 const key = (overrides: Partial<Parameters<typeof isPrintShortcut>[0]> = {}) => ({
   key: 'p',
@@ -84,5 +87,30 @@ describe('describeOffset', () => {
 
   it('調整がなければ「調整なし」', () => {
     expect(describeOffset({ x: 0, y: 0 })).toBe('調整なし')
+  })
+})
+
+describe('currentPrintJob', () => {
+  const recipient: RecipientAtena = {
+    address: ['東京都千代田区千代田1-1-1'],
+    honorifics: ['様'],
+    names: [{ familyName: '山田', givenName: '花子' }],
+    organization: null,
+    zip: '1000001',
+  }
+
+  it('宛先があれば、その 1 枚を印刷する', () => {
+    expect(currentPrintJob(recipient, false)).toEqual({
+      label: '表示中の1枚',
+      sheets: [recipient],
+    })
+  })
+
+  it('宛先がなくても、差出人があれば差出人だけの 1 枚を印刷する', () => {
+    expect(currentPrintJob(null, true)?.sheets).toEqual([null])
+  })
+
+  it('宛先も差出人もなければ、白紙になるため印刷しない', () => {
+    expect(currentPrintJob(null, false)).toBeNull()
   })
 })

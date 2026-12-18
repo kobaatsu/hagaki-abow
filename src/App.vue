@@ -14,6 +14,7 @@ import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
 import { generateNames } from '@/lib/name'
+import { currentPrintJob } from '@/lib/printing'
 import { entryToAtena, loadResultMessage } from '@/lib/recipient'
 import { templates } from '@/templates/index.ts'
 
@@ -116,10 +117,10 @@ const { offset: printOffset } = usePrintOffset(() => {
 /** 位置合わせ用に、用紙に印刷済みの要素 (切手・郵便番号の枠など) も印刷するか */
 const printGuides = ref(false)
 
-/** 表示中の 1 枚。宛先も差出人もなければ、白紙になるため印刷しない */
+/** 表示中の 1 枚。テンプレートがなければ印刷しない */
 const currentJob = (): PrintJob | null =>
-  selectedTemplate.value && (recipientAtena.value || printSender.value)
-    ? { label: '表示中の1枚', sheets: [recipientAtena.value] }
+  selectedTemplate.value
+    ? currentPrintJob(recipientAtena.value, printSender.value && sender.value !== null)
     : null
 const checkedRecipients = computed(() => recipients.value.filter((r) => r.checked))
 

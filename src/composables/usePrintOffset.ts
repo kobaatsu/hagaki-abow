@@ -21,24 +21,20 @@ const parseJson = (text: string): unknown => {
  * 保存値が壊れていても、範囲外でも、読むときに調整なし・範囲内に直す。
  */
 export const usePrintOffset = (onError: (error: unknown) => void) => {
-  const stored = useLocalStorage<PrintOffset>(
-    STORAGE_KEY_PRINT_OFFSET,
-    { ...ZERO_OFFSET },
-    {
-      serializer: {
-        read: (text) => toPrintOffset(parseJson(text)),
-        write: (value) => JSON.stringify(value),
-      },
-      // 調整していなければ保存しない
-      writeDefaults: false,
-      onError,
+  // 調整していない (保存がない・調整なしに戻した) ときは null にして、保存キーを消す
+  const stored = useLocalStorage<PrintOffset | null>(STORAGE_KEY_PRINT_OFFSET, null, {
+    serializer: {
+      read: (text) => toPrintOffset(parseJson(text)),
+      write: (value) => JSON.stringify(value),
     },
-  )
+    onError,
+  })
 
   const offset = computed<PrintOffset>({
-    get: () => stored.value,
+    get: () => stored.value ?? ZERO_OFFSET,
     set: (value) => {
-      stored.value = { x: normalizeOffsetValue(value.x), y: normalizeOffsetValue(value.y) }
+      const next = { x: normalizeOffsetValue(value.x), y: normalizeOffsetValue(value.y) }
+      stored.value = next.x === 0 && next.y === 0 ? null : next
     },
   })
 

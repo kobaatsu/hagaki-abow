@@ -52,4 +52,13 @@ describe('usePrintOffset', () => {
       y: -PRINT_OFFSET_LIMIT,
     })
   })
+
+  it('調整なしに戻したら、保存キーを消す', async () => {
+    localStorage.setItem(STORAGE_KEY_PRINT_OFFSET, JSON.stringify({ x: 1.5, y: -0.5 }))
+    const { offset } = setup()
+    offset.value = { x: 0, y: 0.04 }
+    expect(offset.value).toEqual({ x: 0, y: 0 })
+    await nextTick()
+    expect(localStorage.getItem(STORAGE_KEY_PRINT_OFFSET)).toBeNull()
+  })
 })

@@ -1,6 +1,7 @@
 /** 印刷前の確認項目、印刷ショートカットの判定、印刷位置の調整値の扱い。 */
 
-import type { ChecklistItem, PrintOffset } from '@/types/Print'
+import type { ChecklistItem, PrintJob, PrintOffset } from '@/types/Print'
+import type { RecipientAtena } from '@/types/Recipient'
 
 /** 印刷位置の調整で動かせる最大の幅 (mm)。上下左右それぞれ */
 export const PRINT_OFFSET_LIMIT = 10
@@ -63,3 +64,14 @@ export const describeOffset = (offset: PrintOffset): string => {
   if (offset.y !== 0) parts.push(`${offset.y > 0 ? '下' : '上'}へ ${Math.abs(offset.y)}mm`)
   return parts.length > 0 ? parts.join('・') : '調整なし'
 }
+
+/**
+ * 表示中の 1 枚の印刷。宛先も差出人もなければ白紙になるため、印刷しない (null)
+ * @param recipient 表示中の宛先。宛先を読み込んでいなければ null
+ * @param hasSender 差出人を印刷し、かつ差出人を読み込んである
+ */
+export const currentPrintJob = (
+  recipient: RecipientAtena | null,
+  hasSender: boolean,
+): PrintJob | null =>
+  recipient || hasSender ? { label: '表示中の1枚', sheets: [recipient] } : null
