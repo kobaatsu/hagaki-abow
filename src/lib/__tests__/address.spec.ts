@@ -14,10 +14,10 @@ import type { Contact, PostalAddress } from '@/types/Contact'
 
 const address = (overrides: Partial<PostalAddress> = {}): PostalAddress => ({
   label: '自宅',
-  postalCode: '963-8001',
-  region: '福島県',
-  locality: '郡山市',
-  street: '清水町1-2-3\nコーポ サー・伊藤411',
+  postalCode: '987-6543',
+  region: '架空県',
+  locality: '例示市',
+  street: '見本町1-2-3\n見本ハイツ411',
   country: '',
   preference: null,
   ...overrides,
@@ -36,16 +36,16 @@ const contact = (addresses: PostalAddress[]): Contact => ({
 
 describe('toAddressLines', () => {
   it('1行目を都道府県〜番地、2行目以降を建物名にする', () => {
-    expect(toAddressLines(address())).toEqual(['福島県郡山市清水町1-2-3', 'コーポ サー・伊藤411'])
+    expect(toAddressLines(address())).toEqual(['架空県例示市見本町1-2-3', '見本ハイツ411'])
   })
 
   it('行の中の半角・全角の空白では区切らない', () => {
     const lines = toAddressLines(address({ street: '千代田1-1-1\nあおぞらマンション　1203号室' }))
-    expect(lines).toEqual(['福島県郡山市千代田1-1-1', 'あおぞらマンション　1203号室'])
+    expect(lines).toEqual(['架空県例示市千代田1-1-1', 'あおぞらマンション　1203号室'])
   })
 
   it('建物名がなければ1行になる', () => {
-    expect(toAddressLines(address({ street: '清水町1-2-3' }))).toEqual(['福島県郡山市清水町1-2-3'])
+    expect(toAddressLines(address({ street: '見本町1-2-3' }))).toEqual(['架空県例示市見本町1-2-3'])
   })
 
   it('空の行は含めない', () => {
@@ -57,11 +57,11 @@ describe('formatAddressLines / formatAddressFlat', () => {
   const person = contact([address(), address({ region: '東京都', locality: '千代田区' })])
 
   it('index 番目の住所を使う', () => {
-    expect(formatAddressLines(person, 1)[0]).toBe('東京都千代田区清水町1-2-3')
+    expect(formatAddressLines(person, 1)[0]).toBe('東京都千代田区見本町1-2-3')
   })
 
   it('1行にするときは半角空白でつなぐ', () => {
-    expect(formatAddressFlat(person, 0)).toBe('福島県郡山市清水町1-2-3 コーポ サー・伊藤411')
+    expect(formatAddressFlat(person, 0)).toBe('架空県例示市見本町1-2-3 見本ハイツ411')
   })
 
   it('連絡先や住所がなければ空になる', () => {
