@@ -73,13 +73,6 @@ describe('isFormat', () => {
     const frame = { left: 44, top: 12, width: 48, height: 8.5 }
     expect(isFormat(hagakiWith(['elements', 'recipientZip', 'frame'], frame))).toBe(false)
   })
-
-  it('footer は null か画像要素のみ受け付ける', () => {
-    const footer = { frame: { left: 5.3, top: 130, width: 89, height: 13 }, imageSrc: 'x' }
-    expect(isFormat(hagakiWith(['layout', 'footer'], footer))).toBe(true)
-    expect(isFormat(hagakiWith(['layout', 'footer'], 0))).toBe(false)
-    expect(isFormat(hagakiWith(['layout', 'footer'], { imageSrc: 'x' }))).toBe(false)
-  })
 })
 
 describe('isFormats', () => {
@@ -127,8 +120,8 @@ describe('resolveTemplate', () => {
   it('郵便番号枠は桁ごとに一部だけ上書きできる', () => {
     const { layout } = resolveTemplate(formats, toTemplate(nenga))
     expect(layout.senderZip).toEqual({
-      digit0_2: { ...format.layout.senderZip.digit0_2, top: 123 },
-      digit3_6: { ...format.layout.senderZip.digit3_6, top: 123 },
+      digit0_2: { ...format.layout.senderZip.digit0_2, top: 122 },
+      digit3_6: { ...format.layout.senderZip.digit3_6, top: 122 },
     })
     expect(layout.recipientZip).toEqual(format.layout.recipientZip)
   })
@@ -140,23 +133,15 @@ describe('resolveTemplate', () => {
     expect(layout).toEqual(format.layout)
   })
 
-  it('共通定義で null の footer を画像要素で置き換えられる', () => {
-    expect(resolveTemplate(formats, toTemplate(kansei)).layout.footer).toBeNull()
-    expect(resolveTemplate(formats, toTemplate(nenga)).layout.footer).toEqual({
-      frame: { left: 5.3, top: 130, width: 89, height: 13 },
-      imageSrc: 'nenga-otoshidama',
-    })
-  })
-
   it('結果は元の用紙定義・テンプレートと参照を共有しない', () => {
     const template = toTemplate(nenga)
     const originalLayout = structuredClone(format.layout)
     const resolved = resolveTemplate(formats, template)
     resolved.layout.stamp.frame.top = 999
     resolved.layout.senderZip.digit0_2.top = 999
-    if (resolved.layout.footer) resolved.layout.footer.frame.top = 999
     expect(format.layout).toEqual(originalLayout)
-    expect(resolveTemplate(formats, template).layout.footer?.frame.top).toBe(130)
+    // テンプレートの差分 (年賀はがきの切手の枠) も書き換わらない
+    expect(resolveTemplate(formats, template).layout.stamp.frame.top).toBe(8)
   })
 
   it('差分に未知の項目や型違いがあれば例外を投げる', () => {
@@ -164,10 +149,5 @@ describe('resolveTemplate', () => {
     expect(() => resolveTemplate(formats, withTypo)).toThrow('hagaki')
     const withWrongType = toTemplate(cloneWith(nenga, ['layout', 'senderZip', 'digit0_2'], 1))
     expect(() => resolveTemplate(formats, withWrongType)).toThrow('hagaki')
-  })
-
-  it('footer を部分的に指定して画像要素にならなければ例外を投げる', () => {
-    const partialFooter = toTemplate(cloneWith(kansei, ['layout'], { footer: { imageSrc: 'x' } }))
-    expect(() => resolveTemplate(formats, partialFooter)).toThrow('hagaki')
   })
 })

@@ -14,7 +14,7 @@ export interface Frame {
 
 export interface Font {
   fontFamily: string[]
-  /** 文字サイズ (pt) */
+  /** 文字サイズ (mm) */
   size: number
   weight?: number
   color: string
@@ -83,8 +83,6 @@ export interface Layout {
   senderZip: SenderZipFrames
   stamp: StampElement
   header: ImageElement
-  /** フッターがない場合は null */
-  footer: ImageElement | null
 }
 
 /** 宛先・差出人のデータを流し込む位置 */

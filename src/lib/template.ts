@@ -51,11 +51,6 @@ const isOptional =
   (value: unknown): value is T | undefined =>
     value === undefined || guard(value)
 
-const isNullable =
-  <T>(guard: Guard<T>): Guard<T | null> =>
-  (value: unknown): value is T | null =>
-    value === null || guard(value)
-
 /**
  * guards に列挙した項目をすべて満たし、それ以外の項目を持たないオブジェクトか。
  * 未知の項目を拒否することで、YAML のキーのタイポを検出する
@@ -133,7 +128,6 @@ const isLayout = isObjectOf<Layout>({
   senderZip: isSenderZipFrames,
   stamp: isStampElement,
   header: isImageElement,
-  footer: isNullable(isImageElement),
 })
 
 const isElements = isObjectOf<Elements>({

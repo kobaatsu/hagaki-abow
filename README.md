@@ -41,8 +41,8 @@ Mac 用の宛名印刷アプリ「[葉書AB](http://www.yamamotosoftware.jp/)」
 ## 元アプリとの関係
 
 - アプリの名前は、元アプリの「葉書AB」からとっています
-- 雛形の位置や大きさは、元アプリに含まれる雛形データを変換したものを元にしています
-- プログラムは元アプリのコードを使わず、新しく書いています
+- 雛形の位置や大きさは、実物のはがきを測って決めています
+- プログラムと画像は元アプリのものを使わず、新しく作っています
 
 ## 開発
 
@@ -56,7 +56,7 @@ vp test         # テスト
 vp run build    # 型チェックとビルド
 ```
 
-雛形は [src/templates/](src/templates/) の YAML で、用紙の基本レイアウト（[src/formats/hagaki.yml](src/formats/hagaki.yml)）との差分を書きます。単位は mm です。
+雛形は [src/templates/](src/templates/) の YAML で、用紙の基本レイアウト（[src/formats/hagaki.yml](src/formats/hagaki.yml)）との差分を書きます。位置・大きさ・文字の大きさの単位は、すべて mm です。
 
 ## ライセンス
 
