@@ -170,15 +170,19 @@ const reset = (): void => {
       >
         表示中の1枚を印刷
       </v-btn>
-      <v-btn
-        :disabled="checkedCount === 0"
-        class="print-checked-button"
-        color="primary"
-        prepend-icon="mdi-printer"
-        @click="emit('printChecked')"
-      >
-        すべて印刷
-      </v-btn>
+      <!-- 件数をボタンに添え、「表示中の1枚」ではなくこちらの印刷枚数だと分かるようにする -->
+      <v-badge :content="checkedCount" :model-value="checkedCount > 0" bordered color="success">
+        <v-btn
+          :aria-label="`まとめて印刷（チェックした宛先 ${checkedCount} 件）`"
+          :disabled="checkedCount === 0"
+          class="print-checked-button"
+          color="primary"
+          prepend-icon="mdi-printer"
+          @click="emit('printChecked')"
+        >
+          まとめて印刷
+        </v-btn>
+      </v-badge>
     </div>
   </section>
 </template>

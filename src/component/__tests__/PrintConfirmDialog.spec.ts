@@ -10,7 +10,7 @@ import PrintConfirmDialog from '../PrintConfirmDialog.vue'
 
 import type { PrintJob } from '@/types/Print'
 
-const JOB: PrintJob = { label: '選択された宛先', sheets: [null, null, null] }
+const JOB: PrintJob = { label: 'チェックした宛先', sheets: [null, null, null] }
 
 /** ダイアログの開閉をテストから操作できる親 */
 const mountDialog = (showGuides = false) => {
@@ -58,7 +58,7 @@ describe('PrintConfirmDialog', () => {
   it('枚数と印刷位置の調整を示す', async () => {
     const { wrapper, setOpen } = mountDialog()
     await setOpen(true)
-    expect(document.body.textContent).toContain('選択された宛先（3 枚）を印刷します')
+    expect(document.body.textContent).toContain('チェックした宛先（3 枚）を印刷します')
     expect(document.body.textContent).toContain('右へ 1.5mm')
     expect(document.body.textContent).toContain('フチなし')
     wrapper.unmount()

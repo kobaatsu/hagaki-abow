@@ -6,7 +6,7 @@ import { usePrintFlow } from '../usePrintFlow'
 import type { PrintJob } from '@/types/Print'
 
 const CURRENT: PrintJob = { label: '表示中の1枚', sheets: [null] }
-const CHECKED: PrintJob = { label: '選択された宛先', sheets: [null, null] }
+const CHECKED: PrintJob = { label: 'チェックした宛先', sheets: [null, null] }
 
 const scopes: ReturnType<typeof effectScope>[] = []
 const setup = (initial: PrintJob | null = CURRENT) => {

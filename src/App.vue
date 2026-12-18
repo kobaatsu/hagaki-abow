@@ -140,7 +140,7 @@ const printCurrent = (): void => {
 const printChecked = (): void => {
   if (!selectedTemplate.value) return
   requestPrint({
-    label: '選択された宛先',
+    label: 'チェックした宛先',
     sheets: checkedRecipients.value.map(entryToAtena),
   })
 }

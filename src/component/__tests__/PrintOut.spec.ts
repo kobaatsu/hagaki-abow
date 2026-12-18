@@ -43,6 +43,24 @@ describe('PrintOut', () => {
     expect(wrapper.emitted('printChecked')).toHaveLength(1)
   })
 
+  it('まとめて印刷のボタンに、チェックした件数を添える', () => {
+    const wrapper = mountPrintOut({ checkedCount: 3 })
+    const button = wrapper.find('.print-checked-button')
+    expect(button.text()).toContain('まとめて印刷')
+    expect(button.attributes('aria-label')).toBe('まとめて印刷（チェックした宛先 3 件）')
+    const badge = wrapper.findAll('.v-badge__badge').find((b) => b.text() === '3')
+    expect(badge?.isVisible()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('チェックが 0 件なら件数を出さない', () => {
+    const wrapper = mountPrintOut({ checkedCount: 0 })
+    expect(wrapper.findAll('.v-badge__badge').some((b) => b.text() === '0' && b.isVisible())).toBe(
+      false,
+    )
+    wrapper.unmount()
+  })
+
   it('印刷できるものがなければボタンを押せない', () => {
     const wrapper = mountPrintOut({ canPrintCurrent: false, checkedCount: 0 })
     expect(wrapper.find('.print-current-button').attributes('disabled')).toBeDefined()
