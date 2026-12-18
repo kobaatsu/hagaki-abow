@@ -9,7 +9,7 @@ const VCARD = [
   'BEGIN:VCARD',
   'VERSION:3.0',
   'N:佐藤;一郎;;;',
-  'ADR;type=HOME:;;清水町1-2-3;郡山市;福島県;963-8001;',
+  'ADR;type=HOME:;;見本町1-2-3;例示市;架空県;987-6543;',
   'END:VCARD',
 ].join('\n')
 
@@ -55,7 +55,7 @@ describe('useSenderStorage', () => {
     localStorage.setItem(STORAGE_KEY_SENDER_VCARD, VCARD)
     const { sender } = setup()
     expect(sender.value?.familyName).toBe('佐藤')
-    expect(sender.value?.addresses[0]?.postalCode).toBe('963-8001')
+    expect(sender.value?.addresses[0]?.postalCode).toBe('987-6543')
   })
 
   it('vCard として読めない保存値なら差出人は null（画面は落ちない）', () => {

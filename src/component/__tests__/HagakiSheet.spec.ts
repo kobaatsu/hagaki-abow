@@ -17,11 +17,11 @@ if (!template) throw new Error('テンプレートがありません')
 
 const sender: SenderPrintData = {
   printSender: true,
-  address: ['福島県郡山市清水町1-2-3'],
+  address: ['架空県例示市見本町1-2-3'],
   email: '',
   names: [{ familyName: '佐藤', givenName: '一郎' }],
   organization: '',
-  zip: '9638001',
+  zip: '9876543',
   printQr: false,
 }
 

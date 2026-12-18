@@ -125,10 +125,10 @@ describe('buildRecipientAtena', () => {
   it('優先度の順位が最も小さい住所を使う', () => {
     const atena = buildRecipientAtena(
       contact({
-        addresses: [address(), address({ postalCode: '963-8001', preference: 1 })],
+        addresses: [address(), address({ postalCode: '987-6543', preference: 1 })],
       }),
     )
-    expect(atena.zip).toBe('963-8001')
+    expect(atena.zip).toBe('987-6543')
   })
 
   it('住所がなければ郵便番号と住所は空', () => {

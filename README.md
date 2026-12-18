@@ -1,56 +1,63 @@
-# hagaki-abow
+# 葉書AB on Web
 
-This template should help get you started developing with Vue 3 in Vite.
+連絡先の vCard ファイルを読み込み、はがきの宛名面をブラウザから印刷する Web アプリです。
 
-## Recommended IDE Setup
+Mac 用の宛名印刷アプリ「[葉書AB](http://www.yamamotosoftware.jp/)」を、Web アプリとして作り直したものです。元アプリは 32 ビットのアプリのため、macOS Catalina（10.15）以降では起動しません。元アプリの作者による公式版ではありません。
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## できること
 
-This project replaces its workspace TypeScript package with [typescript-native-bridge](https://github.com/johnsoncodehk/typescript-native-bridge). Command-line tools use the bridge automatically. To use it in VS Code after installing dependencies, accept the prompt to use the workspace TypeScript version. If the prompt does not appear, run **TypeScript: Select TypeScript Version** and choose **Use Workspace Version**.
+- **宛先の読み込み**: Mac や iPhone の「連絡先」アプリから書き出した vCard（.vcf）を読み込み、一覧から印刷する宛先を選ぶ。複数のファイルを追加で読み込める
+- **宛名ごとの設定**: 連名、敬称、所属の印刷を宛先ごとに選ぶ
+- **差出人の印刷**: 差出人の vCard を読み込み、住所・氏名・連名・所属を印刷する。メールアドレスの QR コードも印刷できる
+- **雛形**: 官製はがき、官製はがき（横書き）、年賀はがき
+- **印刷位置の調整**: プリンタごとのずれを、横・縦それぞれ 0.1mm 単位で補正する。位置合わせ用に切手や郵便番号の枠も印刷できる
+- **印刷前の確認**: 印刷ダイアログで「フチなし」を選ばない、両面印刷をオフにする、といった失敗しやすい設定を印刷前に確認する
 
-## Recommended Browser Setup
+## データの扱い
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+読み込んだデータは、すべてブラウザの中だけで処理します。サーバーには送信しません。
 
-## Type Support for `.vue` Imports in TS
+- **差出人**: 次回も使えるように、このブラウザのローカルストレージに保存する。画面の「保存した差出人を削除」で削除できる。共用のパソコンで使った場合は、使い終わったら削除してください
+- **宛先**: 他人の個人情報のため、ブラウザには保存しない。ページを閉じたり再読み込みしたりすると消えるので、もう一度読み込んでください
+- **印刷位置の調整値**: このブラウザのローカルストレージに保存する
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+## 使い方
 
-## Customize configuration
+1. 「連絡先」アプリで、宛先を vCard（.vcf）として書き出す
+2. 雛形を選ぶ
+3. 宛先の vCard を読み込み、印刷する宛先にチェックを入れる
+4. 必要なら差出人の vCard を読み込み、「差出人を印刷する」をオンにする
+5. 「まとめて印刷」を押し、確認ダイアログの内容を確かめてから印刷する
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+初めて使うプリンタでは、先に普通紙で印刷して、はがきと重ねて位置を確かめてください。ずれていれば「印刷位置を調整」で補正します。
 
-## Project Setup
+### 動作確認済みの環境
 
-```sh
-pnpm install
-```
+- ブラウザ: Chrome、Safari（macOS）
+- vCard: macOS の「連絡先」アプリから書き出したもの
 
-### Compile and Hot-Reload for Development
+連名や法人の判定には、Apple の「連絡先」独自の項目（`X-ABRELATEDNAMES` など）を使っています。Google コンタクトなど、ほかのアプリから書き出した vCard でも氏名と住所は読み込めるはずですが、確認はしていません。
 
-```sh
-pnpm dev
-```
+## 元アプリとの関係
 
-### Type-Check, Compile and Minify for Production
+- アプリの名前は、元アプリの「葉書AB」からとっています
+- 雛形の位置や大きさは、元アプリに含まれる雛形データを変換したものを元にしています
+- プログラムは元アプリのコードを使わず、新しく書いています
 
-```sh
-pnpm build
-```
+## 開発
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-pnpm test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
+[Vite+](https://viteplus.dev/)（`vp` コマンド）と Vue 3、Vuetify で作っています。Node.js 26 と pnpm を使います。
 
 ```sh
-pnpm lint
+vp install      # 依存パッケージのインストール
+vp dev          # 開発サーバーの起動
+vp check        # フォーマット・リント・型チェック
+vp test         # テスト
+vp run build    # 型チェックとビルド
 ```
+
+雛形は [src/templates/](src/templates/) の YAML で、用紙の基本レイアウト（[src/formats/hagaki.yml](src/formats/hagaki.yml)）との差分を書きます。単位は mm です。
+
+## ライセンス
+
+未定です。
