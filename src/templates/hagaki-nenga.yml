@@ -3,9 +3,9 @@ format: hagaki
 layout:
   senderZip:
     digit0_2:
-      top: 123
+      top: 122
     digit3_6:
-      top: 123
+      top: 122
   stamp:
     frame:
       height: 48
@@ -14,13 +14,6 @@ layout:
       top: 8
     frameColor: '#ff4d00'
     imageSrc: nenga-kitte
-  footer:
-    frame:
-      height: 13
-      width: 89
-      left: 5.3
-      top: 130
-    imageSrc: nenga-otoshidama
 elements:
   recipientAddress:
     frame:

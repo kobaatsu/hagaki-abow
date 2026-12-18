@@ -4,21 +4,21 @@ import { fitFontSize, frameToStyle, mm } from '../style'
 
 describe('fitFontSize', () => {
   it('枠に収まるなら元の大きさのまま', () => {
-    // 35mm ≒ 99.2pt。12pt × 8em = 96pt
-    expect(fitFontSize(12, 35, 8)).toBe(12)
+    // 4mm × 8em = 32mm ≦ 35mm
+    expect(fitFontSize(4, 35, 8)).toBe(4)
   })
 
-  it('収まらなければ枠の長さに合わせて 0.1pt 単位で切り下げる', () => {
-    // 99.2pt / 8.5em ≒ 11.67pt
-    expect(fitFontSize(12, 35, 8.5)).toBe(11.6)
+  it('収まらなければ枠の長さに合わせて 0.01mm 単位で切り下げる', () => {
+    // 35mm / 8.5em ≒ 4.1176mm
+    expect(fitFontSize(5, 35, 8.5)).toBe(4.11)
   })
 
   it('文字がなければ元の大きさのまま', () => {
-    expect(fitFontSize(12, 35, 0)).toBe(12)
+    expect(fitFontSize(5, 35, 0)).toBe(5)
   })
 
   it('枠の長さが分からなければ元の大きさのまま', () => {
-    expect(fitFontSize(12, 0, 8)).toBe(12)
+    expect(fitFontSize(5, 0, 8)).toBe(5)
   })
 })
 

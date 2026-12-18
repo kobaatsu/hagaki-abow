@@ -121,8 +121,8 @@ describe('Names', () => {
   })
 
   describe('枠に収まる文字サイズ', () => {
-    const font = { fontFamily: ['serif'], size: 12, color: '#000000' }
-    // 縦書きは高さ、横書きは幅の 35mm (≒ 99.2pt) が 1 行の長さ
+    const font = { fontFamily: ['serif'], size: 5, color: '#000000' }
+    // 縦書きは高さ、横書きは幅の 35mm が 1 行の長さ
     const element = (direction?: TextElement['direction']): TextElement => ({
       font,
       direction,
@@ -137,50 +137,50 @@ describe('Names', () => {
       (mount(Names, { props }).find('.organization-line').element as HTMLElement).style.fontSize
 
     it('名前が枠に収まるならテンプレートの文字サイズのまま', () => {
-      // 2 + 2 + 間隔 0.5 = 4.5em
+      // 2 + 2 + 間隔 0.5 = 4.5em → 5mm × 4.5 = 22.5mm ≦ 35mm
       const names = [{ familyName: '佐藤', givenName: '太郎' }]
-      expect(fontSizeOf({ element: element(), names })).toBe('12pt')
+      expect(fontSizeOf({ element: element(), names })).toBe('5mm')
     })
 
     it('縦書きで名前が枠の高さに収まらなければ縮める', () => {
-      // 4 + 4 + 間隔 0.5 = 8.5em → 99.2pt / 8.5 ≒ 11.6pt
+      // 4 + 4 + 間隔 0.5 = 8.5em → 35mm / 8.5 ≒ 4.11mm
       const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
-      expect(fontSizeOf({ element: element(), names })).toBe('11.6pt')
+      expect(fontSizeOf({ element: element(), names })).toBe('4.11mm')
     })
 
     it('横書きで名前が枠の幅に収まらなければ縮める', () => {
       const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
-      expect(fontSizeOf({ element: element('horizontal'), names })).toBe('11.6pt')
+      expect(fontSizeOf({ element: element('horizontal'), names })).toBe('4.11mm')
     })
 
     it('敬称の欄も長さに含める', () => {
-      // 4 + 4 + 1 + 間隔 0.5 × 2 = 10em → 99.2pt / 10 ≒ 9.9pt
+      // 4 + 4 + 1 + 間隔 0.5 × 2 = 10em → 35mm / 10 = 3.5mm
       const names = [{ familyName: '勅使河原', givenName: 'さくら子' }]
-      expect(fontSizeOf({ element: element(), names, honorifics: ['様'] })).toBe('9.9pt')
+      expect(fontSizeOf({ element: element(), names, honorifics: ['様'] })).toBe('3.5mm')
     })
 
     it('所属は名前の 0.8 倍の文字サイズにする', () => {
       expect(organizationFontSizeOf({ element: element(), organization: '株式会社ハガキ' })).toBe(
-        '9.6pt',
+        '4mm',
       )
     })
 
     it('名前を縮めたときは、縮めた後の名前の 0.8 倍を所属の文字サイズにする', () => {
-      // 名前: 4 + 4 + 間隔 0.5 = 8.5em → 11.6pt。所属: 11.6 × 0.8 ≒ 9.3pt
+      // 名前: 4 + 4 + 間隔 0.5 = 8.5em → 4.11mm。所属: 4.11 × 0.8 ≒ 3.29mm
       const props = {
         element: element(),
         names: [{ familyName: '勅使河原', givenName: 'さくら子' }],
         organization: '株式会社ハガキ',
       }
-      expect(fontSizeOf(props)).toBe('11.6pt')
-      expect(organizationFontSizeOf(props)).toBe('9.3pt')
+      expect(fontSizeOf(props)).toBe('4.11mm')
+      expect(organizationFontSizeOf(props)).toBe('3.29mm')
     })
 
     it('所属が枠に収まらなければさらに縮める', () => {
-      // 13 文字 → 99.2pt / 13 ≒ 7.6pt
+      // 13 文字 → 35mm / 13 ≒ 2.69mm
       expect(
         organizationFontSizeOf({ element: element(), organization: '株式会社あおぞらシステムズ' }),
-      ).toBe('7.6pt')
+      ).toBe('2.69mm')
     })
   })
 })

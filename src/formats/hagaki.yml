@@ -57,13 +57,11 @@ layout:
     frameColor: '#1b813e'
   header:
     frame:
-      height: 3.4
-      width: 31.1
-      left: 42
-      top: 4.6
+      height: 3.5
+      width: 31
+      left: 44
+      top: 6.5
     imageSrc: header
-  # フッターなし。テンプレート側で画像を指定する
-  footer: null
 elements:
   recipientAddress:
     align: start
@@ -76,7 +74,7 @@ elements:
         - Yu Gothic
         - YuGothic
         - sans-serif
-      size: 14
+      size: 5
       color: '#000000'
     frame:
       height: 118
@@ -94,7 +92,7 @@ elements:
         - Yu Mincho
         - YuMincho
         - serif
-      size: 18
+      size: 6.5
       weight: 600
       color: '#000000'
     frame:
@@ -105,13 +103,13 @@ elements:
   recipientZip:
     font:
       fontFamily: *font-gothic
-      size: 12
+      size: 4.5
       color: '#000000'
   senderAddress:
     align: start
     font:
       fontFamily: *font-gothic
-      size: 10
+      size: 3.5
       color: '#000000'
     frame:
       height: 65
@@ -121,7 +119,7 @@ elements:
   senderName:
     font:
       fontFamily: *font-mincho
-      size: 12
+      size: 4.5
       color: '#000000'
     frame:
       height: 35
@@ -131,7 +129,7 @@ elements:
   senderZip:
     font:
       fontFamily: *font-gothic
-      size: 9
+      size: 3
       color: '#000000'
   senderMailAddress:
     frame:

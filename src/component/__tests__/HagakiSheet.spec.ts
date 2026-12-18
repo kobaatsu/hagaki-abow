@@ -58,6 +58,14 @@ describe('HagakiSheet', () => {
     expect(wrapper.classes()).not.toContain('is-guides-hidden')
   })
 
+  it('「郵便はがき」の文字は、雛形の header の枠に置く', () => {
+    const { left, top, width, height } = template.layout.header.frame
+    const style = (mountSheet().find('.header').element as HTMLElement).style
+    expect([style.left, style.top, style.width, style.height]).toEqual(
+      [left, top, width, height].map((v) => `${v}mm`),
+    )
+  })
+
   it('showGuides が false なら、印刷済みの要素を描かず、郵便番号の枠を消す', () => {
     const wrapper = mountSheet({ showGuides: false })
     expect(wrapper.find('.guide-stamp').exists()).toBe(false)

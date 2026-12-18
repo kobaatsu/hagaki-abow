@@ -2,7 +2,7 @@
 import jaconv from 'jaconv'
 import { computed } from 'vue'
 
-import { fitFontSize, fontToStyle, frameToStyle, mm, pt } from '@/lib/style'
+import { fitFontSize, fontToStyle, frameToStyle, mm } from '@/lib/style'
 
 import type { PersonName } from '@/types/Name'
 import type { Frame, TextElement } from '@/types/Templates'
@@ -77,7 +77,7 @@ const nameLineEms = computed(() => {
   return slots.reduce((sum, v) => sum + v, 0) + SLOT_GAP * (slots.length - 1)
 })
 
-/** 名前の文字サイズ (pt)。1 行が枠に収まらなければ縮める */
+/** 名前の文字サイズ (mm)。1 行が枠に収まらなければ縮める */
 const nameFontSize = computed(() =>
   element?.font ? fitFontSize(element.font.size, lineLength.value, nameLineEms.value) : undefined,
 )
@@ -85,14 +85,14 @@ const nameFontSize = computed(() =>
 /** 所属の文字サイズ。縮めた後の名前より一回り小さくし、1 行が枠に収まらなければさらに縮める */
 const organizationFontSize = computed(() => {
   if (nameFontSize.value === undefined || !organization) return `${ORGANIZATION_SCALE}em`
-  // 0.1pt 単位に丸め、浮動小数の誤差 (12 * 0.8 = 9.600000000000001) を残さない
-  const size = Math.round(nameFontSize.value * ORGANIZATION_SCALE * 10) / 10
-  return pt(fitFontSize(size, lineLength.value, Array.from(organization).length))
+  // 0.01mm 単位に丸め、浮動小数の誤差 (4.11 * 0.8 = 3.2880000000000003) を残さない
+  const size = Math.round(nameFontSize.value * ORGANIZATION_SCALE * 100) / 100
+  return mm(fitFontSize(size, lineLength.value, Array.from(organization).length))
 })
 
 const baseStyle = computed(() => {
   if (!element?.font || nameFontSize.value === undefined) return {}
-  return { ...fontToStyle(element.font), fontSize: pt(nameFontSize.value) }
+  return { ...fontToStyle(element.font), fontSize: mm(nameFontSize.value) }
 })
 </script>
 

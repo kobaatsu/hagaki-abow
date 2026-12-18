@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { mm } from '@/lib/style'
+import { frameToStyle, mm } from '@/lib/style'
 import {
   Address as PreviewElementAddress,
   Names as PreviewElementNames,
@@ -41,6 +41,8 @@ const sheetStyles = computed(() => ({
   height: mm(template.layout.height),
 }))
 
+const headerStyles = computed(() => frameToStyle(template.layout.header.frame))
+
 const contentStyles = computed(() =>
   offset && (offset.x !== 0 || offset.y !== 0)
     ? { transform: `translate(${mm(offset.x)}, ${mm(offset.y)})` }
@@ -52,7 +54,7 @@ const contentStyles = computed(() =>
   <div class="sheet" :class="{ 'is-guides-hidden': !showGuides }" :style="sheetStyles">
     <div class="sheet-content" :style="contentStyles">
       <template v-if="showGuides">
-        <div class="header">郵便はがき</div>
+        <div class="header" :style="headerStyles">郵便はがき</div>
         <preview-element-stamp :layout="template.layout" />
       </template>
       <preview-element-recipient-zip
@@ -126,9 +128,8 @@ const contentStyles = computed(() =>
 
 .header {
   position: absolute;
-  left: 44mm;
-  top: 6mm;
-  width: 31mm;
+  display: flex;
+  align-items: center;
   font-size: 3mm;
   line-height: 1;
   letter-spacing: 2.8mm;
