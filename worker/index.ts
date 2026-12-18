@@ -18,6 +18,13 @@ const textResponse = (body: string, status: number, headers: Record<string, stri
 
 export default {
   async fetch(request, env): Promise<Response> {
+    // パスワードを平文で送らせないよう、認証を求める前に HTTPS へ移す
+    const url = new URL(request.url)
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:'
+      return Response.redirect(url.toString(), 308)
+    }
+
     const { BASIC_AUTH_USER: user, BASIC_AUTH_PASS: pass } = env
     // 設定漏れのときに素通しにしない
     if (!user || !pass) return textResponse('Basic 認証が設定されていません', 500)

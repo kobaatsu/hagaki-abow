@@ -16,12 +16,21 @@ const setup = (secrets: { BASIC_AUTH_USER?: string; BASIC_AUTH_PASS?: string }) 
   )
   // テストでは ASSETS の fetch だけを使う
   const env = { ASSETS: { fetch: assetFetch }, ...secrets } as unknown as Env
-  const request = (headers: Record<string, string> = {}) =>
-    worker.fetch(new Request('https://demo.example/', { headers }), env)
+  const request = (headers: Record<string, string> = {}, url = 'https://demo.example/') =>
+    worker.fetch(new Request(url, { headers }), env)
   return { assetFetch, request }
 }
 
 describe('demo worker', () => {
+  it('HTTP なら、認証を求める前に同じパスの HTTPS へ転送する', async () => {
+    const { assetFetch, request } = setup({ BASIC_AUTH_USER: 'demo', BASIC_AUTH_PASS: 's3cret' })
+    const res = await request({}, 'http://demo.example/assets/app.js?v=1')
+    expect(res.status).toBe(308)
+    expect(res.headers.get('Location')).toBe('https://demo.example/assets/app.js?v=1')
+    expect(res.headers.get('WWW-Authenticate')).toBeNull()
+    expect(assetFetch).not.toHaveBeenCalled()
+  })
+
   it('資格情報が設定されていなければ、静的ファイルを返さず 500 にする', async () => {
     const { assetFetch, request } = setup({ BASIC_AUTH_USER: 'demo' })
     const res = await request({ Authorization: AUTH })

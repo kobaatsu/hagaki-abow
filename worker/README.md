@@ -3,6 +3,8 @@
 ビルドしたアプリ（`dist`）を Cloudflare Workers に置き、Basic 認証をかけて限定公開するための Worker です。
 静的ファイルも含めて、すべてのリクエストで先に認証を確かめます（[wrangler.jsonc](../wrangler.jsonc) の `run_worker_first`）。
 
+HTTP でアクセスされたときは、パスワードを平文で送らせないよう、認証を求める前に HTTPS へ転送します（308）。
+
 認証を通ったレスポンスには、次のヘッダーを付けます。
 
 - `X-Robots-Tag: noindex, nofollow`: 検索エンジンに載せない

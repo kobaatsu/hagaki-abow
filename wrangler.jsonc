@@ -10,6 +10,8 @@
     // 静的ファイルも含め、すべてのリクエストで先に Worker（Basic 認証）を通す
     "run_worker_first": true,
   },
+  // デモは workers.dev のサブドメインで公開する
+  "workers_dev": true,
   // バージョンごとのプレビュー URL は使わないので作らない（公開される URL を1つに絞る）
   "preview_urls": false,
 }
