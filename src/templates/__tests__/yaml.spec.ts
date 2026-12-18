@@ -8,7 +8,7 @@ describe('YAML テンプレートの読み込み', () => {
     expect(kansei).toEqual({ name: '官製はがき', format: 'hagaki' })
   })
 
-  it('数値や文字列、null の型が保たれる', () => {
+  it('数値や文字列の型が保たれる', () => {
     expect(hagaki).toMatchObject({
       layout: { width: 100, header: { imageSrc: 'header' } },
       elements: {
