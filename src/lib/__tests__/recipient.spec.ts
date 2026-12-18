@@ -4,6 +4,7 @@ import {
   appendRecipients,
   buildRecipientAtena,
   defaultHonorific,
+  entryToAtena,
   hasCompleteAtena,
   loadResultMessage,
   partitionByAtena,
@@ -134,6 +135,26 @@ describe('buildRecipientAtena', () => {
     const atena = buildRecipientAtena(contact({ addresses: [] }))
     expect(atena.zip).toBe('')
     expect(atena.address).toEqual([])
+  })
+})
+
+describe('entryToAtena', () => {
+  it('宛名ごとの設定 (連名・敬称・所属) を反映する', () => {
+    const c = contact({
+      organization: 'あおぞら商事',
+      relatedNames: [{ label: '妻', value: '佐藤 花子' }],
+    })
+    const atena = entryToAtena({
+      id: 1,
+      contact: c,
+      checked: true,
+      relatedNameIndexes: [0],
+      honorific: '先生',
+      printOrg: true,
+    })
+    expect(atena).toEqual(buildRecipientAtena(c, [0], '先生', true))
+    expect(atena.honorifics).toEqual(['先生', '様'])
+    expect(atena.organization).toBe('あおぞら商事')
   })
 })
 

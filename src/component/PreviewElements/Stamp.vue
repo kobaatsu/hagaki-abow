@@ -17,7 +17,7 @@ const stampGuideStyles = computed(() => {
 </script>
 
 <template>
-  <div id="stamp" class="guide-stamp position-absolute" :style="stampGuideStyles" />
+  <div class="guide-stamp position-absolute" :style="stampGuideStyles" />
 </template>
 
 <style scoped>

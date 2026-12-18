@@ -35,7 +35,7 @@ const zipDigits = computed(() => toZipDigits(zip ?? ''))
 </script>
 
 <template>
-  <div id="recipientZip" class="recipient-zip" :style="baseStyle">
+  <div class="recipient-zip" :style="baseStyle">
     <div
       v-for="(style, index) in digitStyles"
       :class="`digit-${index}`"

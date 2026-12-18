@@ -62,6 +62,10 @@ export const buildRecipientAtena = (
   }
 }
 
+/** 一覧の宛先 1 件から、はがきに流し込む宛先のデータを作る (宛名ごとの設定を反映する) */
+export const entryToAtena = (entry: RecipientEntry): RecipientAtena =>
+  buildRecipientAtena(entry.contact, entry.relatedNameIndexes, entry.honorific, entry.printOrg)
+
 /** 印刷に使う住所の郵便番号 (7 桁)・住所・宛名がそろっているか */
 export const hasCompleteAtena = (contact: Contact): boolean => {
   const atena = buildRecipientAtena(contact)
