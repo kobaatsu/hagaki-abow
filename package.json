@@ -13,7 +13,8 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "vp lint . --fix",
     "format": "vp fmt src/",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "deploy:demo": "vp run build && wrangler deploy"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
@@ -24,6 +25,7 @@
     "vuetify": "^4.4.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@mdi/js": "^7.4.47",
     "@tsconfig/node24": "^24.0.6",
     "@types/jsdom": "^30.0.0",
@@ -40,7 +42,8 @@
     "vite-plugin-vue-devtools": "^8.2.1",
     "vite-plus": "catalog:",
     "vue-eslint-parser": "^10.5.1",
-    "vue-tsc": "3.4.1"
+    "vue-tsc": "3.4.1",
+    "wrangler": "^4.175.0"
   },
   "devEngines": {
     "packageManager": {

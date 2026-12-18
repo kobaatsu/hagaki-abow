@@ -63,7 +63,7 @@ export default defineConfig({
         },
       },
       {
-        files: ['src/**/__tests__/*'],
+        files: ['src/**/__tests__/*', 'worker/**/__tests__/*'],
         rules: {
           'vitest/expect-expect': 'error',
           'vitest/no-commented-out-tests': 'error',
