@@ -28,7 +28,7 @@ pnpm exec wrangler secret put BASIC_AUTH_PASS
 vp run deploy:demo   # ビルドしてからデプロイする
 ```
 
-デプロイ先は `https://hagaki-abow-demo.<アカウントのサブドメイン>.workers.dev` です。
+デプロイ先は `https://hagaki-abow.<アカウントのサブドメイン>.workers.dev` です。
 
 ## ローカルで試す
 
