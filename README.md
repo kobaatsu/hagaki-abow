@@ -38,6 +38,12 @@ Mac 用の宛名印刷アプリ「葉書AB」にインスパイアを受けてWe
 
 連名や法人の判定には、Apple の「連絡先」独自の項目（`X-ABRELATEDNAMES` など）を使っています。Google コンタクトなど、ほかのアプリから書き出した vCard でも氏名と住所は読み込めるはずですが、確認はしていません。
 
+## 不具合の報告・要望
+
+[Issues](https://github.com/kobaatsu/hagaki-abow/issues) で受け付けています。個人で作っているため、返事や対応は約束できません。
+
+Issue は誰でも読めるので、実在の住所・氏名や vCard ファイルの中身は貼らないでください。
+
 ## 開発
 
 [Vite+](https://viteplus.dev/)（`vp` コマンド）と Vue 3、Vuetify で作っています。Node.js 26 と pnpm を使います。
