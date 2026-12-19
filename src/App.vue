@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import { useLocalStorage } from '@vueuse/core'
 
+import HelpDialog from '@/component/HelpDialog.vue'
 import LayoutPreview from '@/component/LayoutPreview.vue'
 import PrintArea from '@/component/PrintArea.vue'
 import PrintConfirmDialog from '@/component/PrintConfirmDialog.vue'
@@ -16,6 +17,7 @@ import { usePrintOffset } from '@/composables/usePrintOffset'
 import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
 import { STORAGE_KEY_INITIAL_PANEL } from '@/constants'
+import { formats } from '@/formats'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
 import { generateNames } from '@/lib/name'
 import { currentPrintJob } from '@/lib/printing'
@@ -45,6 +47,9 @@ const printSenderOrg = ref(false)
 const showPanelOnStartup = useLocalStorage(STORAGE_KEY_INITIAL_PANEL, true)
 /** サイドパネルを開いているか。開閉の状態は保存しない */
 const isPanelOpen = ref(showPanelOnStartup.value)
+const isHelpOpen = ref(false)
+/** ヘルプに出す用紙の大きさ。雛形を選んでいなければ、はがきの大きさ */
+const helpLayout = computed(() => selectedTemplate.value?.layout ?? formats.hagaki.layout)
 
 const {
   senderVCard,
@@ -230,7 +235,12 @@ const onConfirmPrint = (): void => {
       </v-col>
     </v-row>
   </div>
-  <side-panel v-model:open="isPanelOpen" v-model:show-on-startup="showPanelOnStartup" />
+  <side-panel
+    v-model:open="isPanelOpen"
+    v-model:show-on-startup="showPanelOnStartup"
+    @open-help="isHelpOpen = true"
+  />
+  <help-dialog v-model="isHelpOpen" :height-mm="helpLayout.height" :width-mm="helpLayout.width" />
   <print-confirm-dialog
     v-if="selectedTemplate"
     v-model="isConfirming"

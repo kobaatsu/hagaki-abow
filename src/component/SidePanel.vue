@@ -5,6 +5,13 @@ import { NEW_ISSUE_URL, REPOSITORY_URL } from '@/constants'
 const open = defineModel<boolean>('open', { required: true })
 /** 起動時にパネルを開くか */
 const showOnStartup = defineModel<boolean>('showOnStartup', { required: true })
+const emit = defineEmits<{ 'open-help': [] }>()
+
+/** パネルを閉じてからヘルプを開く (パネルとダイアログを重ねない) */
+const openHelp = (): void => {
+  open.value = false
+  emit('open-help')
+}
 </script>
 
 <template>
@@ -13,6 +20,12 @@ const showOnStartup = defineModel<boolean>('showOnStartup', { required: true })
       <div class="pa-4">
         <h1 class="app-title text-h6">葉書AB on Web</h1>
         <v-list nav>
+          <v-list-item
+            class="help-item"
+            prepend-icon="mdi-help-circle-outline"
+            title="このアプリの使い方"
+            @click="openHelp"
+          />
           <v-list-item
             :href="NEW_ISSUE_URL"
             append-icon="mdi-open-in-new"

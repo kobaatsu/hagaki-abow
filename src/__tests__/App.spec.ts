@@ -34,6 +34,15 @@ describe('App', () => {
     expect(wrapper.findComponent(PrintConfirmDialog).exists()).toBe(true)
   })
 
+  it('サイドパネルからヘルプを開く', async () => {
+    const wrapper = mount(App)
+    const help = wrapper.findComponent({ name: 'HelpDialog' })
+    expect(help.props('modelValue')).toBe(false)
+    findSidePanel(wrapper).vm.$emit('open-help')
+    await wrapper.vm.$nextTick()
+    expect(help.props('modelValue')).toBe(true)
+  })
+
   describe('サイドパネル', () => {
     it('初めて開いたときは、サイドパネルを開いておく', () => {
       const wrapper = mount(App)
