@@ -217,9 +217,6 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^5.20261216.1
-        version: 5.20261216.1
       '@mdi/js':
         specifier: ^7.4.47
         version: 7.4.47
@@ -475,9 +472,6 @@ packages:
 
   '@cloudflare/workers-types@5.20261210.1':
     resolution: {integrity: sha512-Vd0mQBI15mjxeXNt8Md6pALkdVQmVoMzN96TEFQscaku8O//kbYFBQI9KDLMPFNZs2sEFutGhwWgYiS0sfgsGg==}
-
-  '@cloudflare/workers-types@5.20261216.1':
-    resolution: {integrity: sha512-/mL94z0tfDmCqzcRegW8hJ/O8R8qMXXcTISmmmbWWVg7+t3m9O7s4h9o+NeIES5ZQH1i7C/rx6jg4Z4W5AgATw==}
 
   '@cloudflare/workers-utils@0.66.0':
     resolution: {integrity: sha512-2klezv/NMCoPS1wwHNhBFigKkp/ChoYrUIYZZrcZl4nvfTYIBmlkzTWuCeKYjgpdhJ9+Rc9S93Zk1ikqN2BRwg==}
@@ -3166,8 +3160,6 @@ snapshots:
     optional: true
 
   '@cloudflare/workers-types@5.20261210.1': {}
-
-  '@cloudflare/workers-types@5.20261216.1': {}
 
   '@cloudflare/workers-utils@0.66.0(vitest@5.1.2)':
     dependencies:
