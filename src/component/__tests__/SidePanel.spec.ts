@@ -31,6 +31,13 @@ describe('SidePanel', () => {
     expect(repository.attributes('rel')).toContain('noopener')
   })
 
+  it('「はじめに」を押すと、パネルを閉じてヘルプを開く', async () => {
+    const wrapper = mountSidePanel()
+    await wrapper.find('.help-item').trigger('click')
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+    expect(wrapper.emitted('open-help')).toHaveLength(1)
+  })
+
   it('スイッチで、起動時にパネルを開くかを切り替える', async () => {
     const wrapper = mountSidePanel({ showOnStartup: true })
     const input = wrapper.find('.startup-switch input')
