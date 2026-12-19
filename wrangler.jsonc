@@ -1,7 +1,7 @@
 // デモ用の Worker の設定。デプロイは `vp run deploy:demo`
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "hagaki-abow-demo",
+  "name": "hagaki-abow",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
