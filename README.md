@@ -54,4 +54,4 @@ vp run build    # 型チェックとビルド
 
 ## ライセンス
 
-未定です。
+[MIT License](LICENSE)
