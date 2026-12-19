@@ -1,0 +1,8 @@
+# GitHub Actions のバージョンを確認する。
+# npm パッケージは、pnpm 12 のロックファイルに対応しているか確かめられていないため対象にせず、手元の `vp` で更新する
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
