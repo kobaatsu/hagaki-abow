@@ -58,6 +58,10 @@ vp run build    # 型チェックとビルド
 
 雛形は [src/templates/](src/templates/) の YAML で、用紙の基本レイアウト（[src/formats/hagaki.yml](src/formats/hagaki.yml)）との差分を書きます。位置・大きさ・文字の大きさの単位は、すべて mm です。
 
+### デプロイ
+
+ビルドした静的ファイル（`dist`）を Cloudflare Workers で配信しています（設定は [wrangler.jsonc](wrangler.jsonc)）。main にマージすると、GitHub Actions がデプロイします。手元からデプロイするときは、`pnpm exec wrangler login` のあと `vp run deploy` を実行します。
+
 ## ライセンス
 
 [MIT License](LICENSE)
