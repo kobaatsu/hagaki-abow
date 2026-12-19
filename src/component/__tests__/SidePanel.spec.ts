@@ -31,7 +31,7 @@ describe('SidePanel', () => {
     expect(repository.attributes('rel')).toContain('noopener')
   })
 
-  it('「はじめに」を押すと、パネルを閉じてヘルプを開く', async () => {
+  it('「このアプリの使い方」を押すと、パネルを閉じてヘルプを開く', async () => {
     const wrapper = mountSidePanel()
     await wrapper.find('.help-item').trigger('click')
     expect(wrapper.emitted('update:open')).toEqual([[false]])
