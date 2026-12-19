@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import { useLocalStorage } from '@vueuse/core'
+
 import LayoutPreview from '@/component/LayoutPreview.vue'
 import PrintArea from '@/component/PrintArea.vue'
 import PrintConfirmDialog from '@/component/PrintConfirmDialog.vue'
 import PrintOut from '@/component/PrintOut.vue'
 import RecipientSelect from '@/component/RecipientSelect.vue'
 import SenderInfo from '@/component/SenderInfo.vue'
+import SidePanel from '@/component/SidePanel.vue'
 import TemplateSelect from '@/component/TemplateSelect.vue'
 import { usePrintFlow } from '@/composables/usePrintFlow'
 import { usePrintOffset } from '@/composables/usePrintOffset'
 import { useRecipients } from '@/composables/useRecipients'
 import { useSenderStorage } from '@/composables/useSenderStorage'
+import { STORAGE_KEY_INITIAL_PANEL } from '@/constants'
 import { formatAddressLines, pickZip, preferredAddressIndex } from '@/lib/address'
 import { generateNames } from '@/lib/name'
 import { currentPrintJob } from '@/lib/printing'
@@ -36,6 +40,11 @@ const selectedTemplate = ref<TemplateEntry | undefined>(defaultTemplate)
 
 const printSender = ref(false)
 const printSenderOrg = ref(false)
+
+/** 起動時にサイドパネルを開くか。初めて開いたときは開く */
+const showPanelOnStartup = useLocalStorage(STORAGE_KEY_INITIAL_PANEL, true)
+/** サイドパネルを開いているか。開閉の状態は保存しない */
+const isPanelOpen = ref(showPanelOnStartup.value)
 
 const {
   senderVCard,
@@ -169,7 +178,15 @@ const onConfirmPrint = (): void => {
       <v-col :cols="8">
         <main class="d-flex flex-column ga-4 h-100">
           <nav>
-            <template-select v-model="selectedTemplate" />
+            <div class="d-flex ga-2 align-center">
+              <v-app-bar-nav-icon
+                aria-label="メニュー"
+                class="menu-button"
+                variant="text"
+                @click.stop="isPanelOpen = !isPanelOpen"
+              />
+              <template-select v-model="selectedTemplate" />
+            </div>
           </nav>
           <div class="flex-fill">
             <layout-preview
@@ -213,6 +230,7 @@ const onConfirmPrint = (): void => {
       </v-col>
     </v-row>
   </div>
+  <side-panel v-model:open="isPanelOpen" v-model:show-on-startup="showPanelOnStartup" />
   <print-confirm-dialog
     v-if="selectedTemplate"
     v-model="isConfirming"

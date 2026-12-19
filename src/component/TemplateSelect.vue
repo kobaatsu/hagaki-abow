@@ -13,8 +13,9 @@ const selectedTemplate = defineModel<TemplateEntry | undefined>()
       v-model="selectedTemplate"
       item-title="name"
       item-value="profile"
-      return-object
       label="ひな形を選んでください"
+      return-object
+      variant="underlined"
     />
   </section>
 </template>
